@@ -429,5 +429,7 @@
 "r12554090":{"name":"Budynek G","height":5.3,"use":"hospital"},
 "r12643757":{"name":"Samodzielny Publiczny Zakład Opieki Zdrowotnej Warszawa-Ursynów","height":10.9,"use":"clinic","website":"https://zozursynow.pl/"},
 "r12793097":{"name":"Szklarnie SGGW","height":9.8,"use":"greenhouse"},
-"n783667075":{"name":"Wilanów Palace courtyard and gate"}
+"n783667075":{"name":"Wilanów Palace courtyard and gate"},
+"w8106730":{"name":"Wilanów Palace gardens"},
+"w435944992":{"name":"Wilanów Rose Garden and northern garden"}
 }

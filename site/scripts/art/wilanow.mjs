@@ -3,12 +3,14 @@
 // Run with: node site/scripts/art/wilanow.mjs [names]. What lies on the ground follows the map's ground, so run it again after the ground changes.
 import { readFileSync, writeFileSync } from "node:fs";
 import { FRAME, figure, palace } from "./wilanow-palace.mjs";
+import { church, mausoleum, orangery, outbuildings, paths, pavilion } from "./wilanow-park.mjs";
+import { gardener, sides, terrace } from "./wilanow-gardens.mjs";
 import { grounds } from "./grounds.mjs";
 import { box } from "./masonry.mjs";
 import { egg, join, mesh, rod } from "./sculpt.mjs";
 
 const { PI, cos, sin, max, hypot } = Math, D = JSON.parse(readFileSync(new URL("wilanow.json", import.meta.url), "utf8")), folder = new URL("../../../places/pl/wilanow/", import.meta.url).pathname, { model, install } = grounds(folder);
-const SELF = "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/wilanow.mjs", COLORS = "Colors and small details are estimated from openly licensed photos on Wikimedia Commons.";
+const SELF = "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/wilanow.mjs", ART = (n) => SELF.replace("wilanow.mjs", `${n}.mjs`), COLORS = "Colors and small details are estimated from openly licensed photos on Wikimedia Commons.";
 // The palace is drawn from half a meter under its lawn. The map's ground is up to 1.2 m higher here than the real one, so the palace stands on the map's.
 const LEVEL = 89.15 - 75.4;
 /** A spot in the palace's own directions, on the map. */
@@ -23,7 +25,7 @@ const STONE = "stone #c4b698", WORN = "stone #ab9f86", CAP = "stone #9d9482", ST
 const pairs = (r) => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]);
 const bear = () => mesh((x, y, z) => { let d = egg(x, y - 0.55, z, 0.3, 0.5, 0.3); d = join(d, egg(x - 0.12, y - 1.12, z, 0.24, 0.2, 0.18), 0.12); d = join(d, egg(x - 0.34, y - 1.1, z, 0.14, 0.09, 0.09), 0.06); for (const w of [1, -1]) { d = join(d, egg(x - 0.2, y - 0.16, z - 0.2 * w, 0.3, 0.16, 0.13), 0.08); d = join(d, rod(x, y, z, [0.1, 0.85, 0.22 * w], [0.4, 0.72, 0.16 * w], 0.09, 0.07), 0.06); d = join(d, egg(x + 0.02, y - 1.3, z - 0.13 * w, 0.05, 0.07, 0.05), 0.04); } return max(d, -y); }, [-0.5, -0.1, -0.6, 0.7, 1.5, 0.6], 0.09);
 function court() {
-  const m = model(place([-80, 0])), { k, s } = m, spot = (p) => place(p), ring = (r) => pairs(r).map(spot), soft = (r) => r.flatMap((p, i) => { const q = r[(i + 1) % r.length], at = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; return [at(0.25), at(0.75)]; }), lawn = soft(ring(D.lawn));
+  const m = model(place([-80, 100])), { k, s } = m, spot = (p) => place(p), ring = (r) => pairs(r).map(spot), soft = (r) => r.flatMap((p, i) => { const q = r[(i + 1) % r.length], at = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; return [at(0.25), at(0.75)]; }), lawn = soft(ring(D.lawn));
   m.drape(COBBLES, ring(D.paving), 0.06);
   for (const r of D.grass) m.drape(GRASS, ring(r), 0.11);
   m.drape(LAWN, lawn, 0.11);
@@ -38,7 +40,7 @@ function court() {
   for (const [x, n, w] of [[-24.5, -93.9], [-23.2, -97.8], [-21, -104.8], [-19.4, -109.7], [-16, -116.7], [15.7, -115.6], [17.8, -111.3], [19.7, -106.7], [21.5, -101.8], [29.4, -68], [29.6, -72], [29, -76], [29.8, -58], [29.8, -54]].map(([n, x]) => [x, n - Math.sign(n) * 1.5, n < 0 ? PI / 2 : -PI / 2])) bench(x, n, w);
 
   // ---- the gate, drawn along the palace's own directions
-  const g = model(place([-80, 0])), q = g.k, base = g.low(...place([-148.4, 0])), low = m.low(...place([-148.4, 0])), X = -148.4, W = (p) => ({ at: (u, y, d = 0) => [p - d, y + low, u] }), bars = (a, b, y0, y1) => { const l = hypot(b[0] - a[0], b[1] - a[1]), c = Math.round(l / 0.16); for (let i = 0; i <= c; i++) { const t = i / c, x = a[0] + (b[0] - a[0]) * t, n = a[1] + (b[1] - a[1]) * t, top = y1 + 1.5 * (1 - t) ** 2; g.s.bar(IRON, [x, low + 0.1, -n], [x, low + top + 0.2, -n], 0.035); } for (const y of [0.15, 1.05, 1.3]) g.s.bar(IRON, [a[0], low + y, -a[1]], [b[0], low + y, -b[1]], 0.05, 0.07); for (let i = 0; i < 6; i++) { const f = (t) => [a[0] + (b[0] - a[0]) * t, low + y1 + 1.5 * (1 - t) ** 2, -(a[1] + (b[1] - a[1]) * t)]; g.s.bar(IRON, f(i / 6), f((i + 1) / 6), 0.06, 0.08); } };
+  const g = model(place([-80, 100])), q = g.k, base = g.low(...place([-148.4, 0])), low = m.low(...place([-148.4, 0])), X = -148.4, W = (p) => ({ at: (u, y, d = 0) => [p - d, y + low, u] }), bars = (a, b, y0, y1) => { const l = hypot(b[0] - a[0], b[1] - a[1]), c = Math.round(l / 0.16); for (let i = 0; i <= c; i++) { const t = i / c, x = a[0] + (b[0] - a[0]) * t, n = a[1] + (b[1] - a[1]) * t, top = y1 + 1.5 * (1 - t) ** 2; g.s.bar(IRON, [x, low + 0.1, -n], [x, low + top + 0.2, -n], 0.035); } for (const y of [0.15, 1.05, 1.3]) g.s.bar(IRON, [a[0], low + y, -a[1]], [b[0], low + y, -b[1]], 0.05, 0.07); for (let i = 0; i < 6; i++) { const f = (t) => [a[0] + (b[0] - a[0]) * t, low + y1 + 1.5 * (1 - t) ** 2, -(a[1] + (b[1] - a[1]) * t)]; g.s.bar(IRON, f(i / 6), f((i + 1) / 6), 0.06, 0.08); } };
   void base;
   for (const w of [-1, 1]) {
     const c = 3 * w, sq = (steps, x = X, n = c, name = STONE) => q.square(name, x, n, steps.map(([r, y]) => [r, y + low]));
@@ -62,12 +64,20 @@ function court() {
   for (const [name, list] of g.s.sets) for (let i = 0; i < list.length; i += 9) s.tri(name, list.slice(i, i + 3), list.slice(i + 3, i + 6), list.slice(i + 6, i + 9));
   m.bodies.push(...g.bodies);
   m.drape(COBBLES, box(-157.6, -147, -4.1, 4.1).map(spot), 0.06);
+  paths(gardener(m, place, FRAME.turn), D);
   return { m };
 }
 const inRing = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = [r[i], r[j]]; if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const ALL = {
   "wilanow-palace": { make: house, name: "Wilanów Palace", building: "w8106732", source: SELF, notes: `Plan from OpenStreetMap. Heights of the roofs, the towers and the parapets measured from GUGiK's open surface model and roof shapes. Statues, busts and reliefs are simple shapes, not portraits of each one. ${COLORS}` },
-  "wilanow-courtyard": { make: court, name: "Wilanów Palace courtyard and gate", building: "n783667075", partly: true, source: SELF, notes: `Paths and grass from OpenStreetMap, and the big lawn traced from GUGiK's open aerial photo of Warsaw. The gate's sizes, its statues and its iron doors are simplified and estimated. ${COLORS}` },
+  "wilanow-courtyard": { make: court, name: "Wilanów Palace courtyard, gate and park paths", building: "n783667075", partly: true, source: SELF, notes: `Paths, alleys and grass from OpenStreetMap, and the big lawn traced from GUGiK's open aerial photo of Warsaw. The gate's sizes, its statues and its iron doors are simplified and estimated. ${COLORS}` },
+  "wilanow-gardens": { make: () => terrace(model, place, FRAME.turn, D), name: "Wilanów Palace gardens", building: "w8106730", partly: true, source: ART("wilanow-gardens"), notes: `Beds, hedges and statues from OpenStreetMap. The patterns are sorted from GUGiK's open aerial photo into flat colors, and the yews stand where it shows them. The map's ground is a smooth slope here, so the wall below the terrace is about half its real height. ${COLORS}` },
+  "wilanow-side-gardens": { make: () => sides(model, place, FRAME.turn, D), name: "Wilanów Rose Garden and northern garden", building: "w435944992", partly: true, source: ART("wilanow-gardens"), notes: `Beds, hedges and fountains from OpenStreetMap, and flower patterns drawn after GUGiK's open aerial photo. Roses, vases and statues are simplified. ${COLORS}` },
+  "wilanow-church": { make: () => church(model, place, FRAME.turn), name: "St. Anne's Church", building: "w63060518", source: ART("wilanow-park"), notes: `Outline from OpenStreetMap. Heights of the roofs, the dome and the towers from GUGiK's open roof shapes. Windows, columns and statues are simplified. ${COLORS}` },
+  "wilanow-orangery": { make: () => orangery(model, place, FRAME.turn, D), name: "Wilanów Orangery", building: "w159142844", source: ART("wilanow-park"), notes: `Outline from OpenStreetMap, roof heights from GUGiK's open roof shapes, and garden beds measured on its open aerial photo. The number of windows is estimated. ${COLORS}` },
+  "wilanow-mausoleum": { make: () => mausoleum(model, place, FRAME.turn), simple: true, name: "Potocki Mausoleum", building: "w313004871", source: ART("wilanow-park"), notes: `Outline from OpenStreetMap, height from GUGiK's open surface model. The Gothic carving and the lions are simplified. ${COLORS}` },
+  "wilanow-pavilion": { make: () => pavilion(model, place, FRAME.turn, D), name: "Chinese Pavilion", building: "w352829004", replaces: ["w848539509"], source: ART("wilanow-park"), notes: `Plans from OpenStreetMap. Trees hide the pavilion from the laser scan, so its height is estimated from photos. The brick pump house, the flood column and a few statues stand in the same model. ${COLORS}` },
+  "wilanow-outbuildings": { make: () => outbuildings(model, place, FRAME.turn), simple: true, name: "Guard house, kitchen house and sculpture pavilion", building: "w111646527", replaces: ["w111646527", "w111646529", "w352833048"], source: ART("wilanow-park"), notes: `Outlines from OpenStreetMap, roof heights from GUGiK's open roof shapes. Windows are estimated. ${COLORS}` },
 };
 const chosen = process.argv.slice(2);
 for (const [id, o] of Object.entries(ALL)) if (!chosen.length || chosen.includes(id)) await install(id, o);
