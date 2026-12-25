@@ -63,7 +63,7 @@ Teksty VR są we wszystkich 18 językach, ale nikt ich nie skorygował. Najważn
 
 ## Uruchomienie na nowym Macu
 
-Potrzebne są Git i Node 22 lub nowszy (dotąd używany był Node 22.23.1 z npm 10.9.8). Pełny klon to około 230 MB i może pobierać się kilka minut.
+Potrzebne są Git i Node 22 lub nowszy (dotąd używany był Node 22.23.1 z npm 10.9.8). Pełny klon to około 230 MB i na poprzednim komputerze pobierał się ponad 10 minut.
 
 ```sh
 git clone https://github.com/pablo-mano/opencities.git
