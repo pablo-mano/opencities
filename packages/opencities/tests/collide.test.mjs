@@ -78,3 +78,11 @@ test("a joint on a slope follows the road instead of holding the car up until th
   const corner = worldOf([], () => 0, [[10, -40, 0, 18, 0, 0, 20, 0, 40, 22]]);
   assert.equal(corner.floor(2, 10, 2), 10); // outside of a bend
 });
+
+test("inside the outline of a palace with a courtyard, a wall stops people instead of throwing them across it", () => {
+  // The outline is 100 m wide, and only its eastern wing stands: x from 30 to 50.
+  const ring = [[-50, -50], [50, -50], [50, 50], [-50, 50]].map(([x, y]) => ({ x, y })), palace = { id: "w1", ring, low: 0, high: 12, rough: true, box: { min: { x: -50, y: 0, z: -50 }, max: { x: 50, y: 12, z: 50 } } };
+  const world = worldOf([palace], () => 0, [], (s, x) => (x >= 30 && x <= 50 ? 12 : -Infinity)), p = { x: 0, y: 0, z: 5 };
+  for (let i = 0; i < 200; i++) { const before = p.x; p.x += 0.3; world.push(p, 0.35, 1.7); assert.ok(Math.abs(p.x - before) < 1.5, `leaped from ${before} to ${p.x}`); }
+  assert.ok(p.x > 28 && p.x < 30.5, `stopped at ${p.x}`);
+});

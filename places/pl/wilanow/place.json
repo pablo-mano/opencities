@@ -101,12 +101,94 @@
     "guessed": 728,
     "sections": 1404,
     "bridges": 111,
-    "trees": 65074,
+    "trees": 66532,
     "mappedTrees": 14594
   },
   "relief": 34,
   "built": "2026-12-25",
   "added": "2026-12-25",
+  "view": {
+    "at": [
+      52.16508,
+      21.0901
+    ],
+    "facing": 62,
+    "distance": 380,
+    "rise": 0.36
+  },
+  "walk": {
+    "at": [
+      52.1651,
+      21.0886
+    ],
+    "facing": 93
+  },
+  "landmarks": [
+    {
+      "id": "w8106732",
+      "name": "Wilanów Palace",
+      "names": {
+        "zh": "维拉诺夫宫",
+        "es": "Palacio de Wilanów",
+        "fr": "Palais de Wilanów",
+        "ja": "ヴィラヌフ宮殿",
+        "de": "Wilanów-Palast",
+        "pt": "Palácio Wilanów",
+        "it": "Palazzo di Wilanów",
+        "ko": "빌라노우궁",
+        "hi": "विलानुव महल",
+        "pl": "Zespół pałacowy w Wilanowie",
+        "ru": "Вилянувский дворец",
+        "he": "ארמון וילאנוב",
+        "fi": "Wilanówin palatsi",
+        "id": "Istana Wilanów",
+        "tr": "Wilanów Sarayı",
+        "vi": "Cung điện Wilanów"
+      }
+    },
+    {
+      "id": "w62343341",
+      "name": "Temple of Divine Providence",
+      "names": {
+        "zh": "天佑国家圣殿",
+        "fr": "Temple de la Divine Providence",
+        "ja": "神の恵みの神殿",
+        "de": "Tempel der Göttlichen Vorsehung",
+        "pl": "Świątynia Opatrzności Bożej w Warszawie",
+        "ru": "Храм Провидения Божия"
+      }
+    },
+    {
+      "id": "w63060518",
+      "name": "St. Anne's Church",
+      "names": {
+        "pl": "Kościół św. Anny"
+      }
+    },
+    {
+      "id": "w117590389",
+      "name": "St. Catherine's Church",
+      "names": {
+        "de": "Katharinenkirche",
+        "pl": "Kościół św. Katarzyny w Warszawie"
+      }
+    },
+    {
+      "id": "w96580389",
+      "name": "Natolin Palace",
+      "wikidata": "Q452316",
+      "names": {
+        "zh": "納托林",
+        "fr": "Natolin",
+        "ja": "ナトリン",
+        "de": "Potocki-Palast",
+        "it": "Natolin",
+        "pl": "Zespół pałacowo-parkowy w Natolinie",
+        "ru": "Натолинский парк",
+        "vi": "Natolin"
+      }
+    }
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
@@ -125,6 +207,30 @@
       "license": "Free for any use, with the source named",
       "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
       "used": "Heights of buildings that the map has no height for, from a 2023 laser scan"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD2, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+      "used": "Heights and roof shapes of Wilanów Palace, St. Anne's Church, the Orangery and the houses by the gate"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), surface model (NMPT), edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "used": "Heights of the towers, statues, garden walls and the Potocki Mausoleum, and the trees of Wilanów Park"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), aerial photo, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/",
+      "used": "The flower beds, hedges and clipped yews of the palace gardens"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/wilanow.mjs",
+      "used": "Shapes of Wilanów Palace, its courtyard, gate, gardens and park buildings, made from OpenStreetMap and GUGiK data"
     }
   ]
 }

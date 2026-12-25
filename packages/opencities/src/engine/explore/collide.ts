@@ -17,6 +17,15 @@ const inside = (s: Solid, x: number, z: number) => {
   return is;
 };
 
+/** The nearest spot within 4 m where a model has no wall, or null. */
+function clear(s: Solid, p: { x: number; y: number; z: number }, roof: (s: Solid, x: number, z: number) => number): [number, number] | null {
+  for (let r = 0.2; r <= 4; r += 0.2) for (let i = 0; i < 16; i++) {
+    const x = p.x + r * Math.cos((i * Math.PI) / 8), z = p.z + r * Math.sin((i * Math.PI) / 8);
+    if (roof(s, x, z) <= p.y + STEP) return [x, z];
+  }
+  return null;
+}
+
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
 export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = []) {
   const walls = new Map<string, Solid[]>(), roads = new Map<string, Piece[]>();
@@ -98,6 +107,9 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
           // Above this part of the roof there is no wall. From outside, look just past the edge.
           const past = isIn || near < 1e-6 ? 0 : -(near + 0.4) / near, high = roof(s, p.x + nx * past, p.z + nz * past);
           if (high <= p.y + (p.y > ground(p.x, p.z) + 2 ? CLIMB : STEP)) continue;
+          // A 3D model's outline also covers its courtyards and gardens. Step back to the nearest open spot, not out of the whole outline.
+          const free = isIn && s.rough ? clear(s, p, roof) : null;
+          if (free) { p.x = free[0]; p.z = free[1]; moved = touched = true; continue; }
           const k = near > 1e-6 ? (isIn ? -(near + radius) : radius - near) / near : 0;
           p.x += nx * k; p.z += nz * k;
           moved = touched = true;

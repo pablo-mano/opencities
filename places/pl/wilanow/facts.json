@@ -1,6 +1,6 @@
 {
 "w5857805":{"name":"Urząd Dzielnicy Ursynów","height":23.3,"use":"city_hall","website":"https://ursynow.um.warszawa.pl/"},
-"w8106732":{"name":"Wilanow Palace","year":"1679","use":"castle","website":"https://www.wilanow-palac.pl/","wikidata":"Q47473"},
+"w8106732":{"name":"Wilanów Palace","year":"1679","use":"castle","website":"https://www.wilanow-palac.pl/","wikidata":"Q47473"},
 "w25709315":{"name":"Main Library and Archive","height":7.4,"use":"hall","wikidata":"Q96001294"},
 "w25710905":{"height":33,"use":"hotel","wikidata":"Q95494552"},
 "w25710912":{"name":"DS \"Dendryt\"","height":17.6,"use":"dormitory"},
@@ -28,7 +28,7 @@
 "w62343373":{"name":"Urząd Dzielnicy Wilanów","height":17.4,"use":"government","website":"https://wilanow.um.warszawa.pl"},
 "w62343418":{"name":"Instytut Papieża Jana Pawła II","use":"church","height":13.5},
 "w62343876":{"name":"Villa Verde","height":16.7,"use":"apartments"},
-"w63060518":{"name":"Saint Ana","year":"1772","use":"church","wikidata":"Q33606599"},
+"w63060518":{"name":"St. Anne's Church","year":"1772","use":"church","wikidata":"Q33606599"},
 "w63060523":{"name":"Dzwonnica Trzeciego Tysiąclecia","height":22.7,"use":"belfry"},
 "w68922712":{"name":"Topaz","height":5.8,"use":"retail"},
 "w68922719":{"name":"Zespół obiektów sportowych \"Hawajska\"","height":8.5,"use":"sports_hall","website":"https://ucsir.pl/hale-sportowe/hawajska/"},
