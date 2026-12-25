@@ -18,3 +18,12 @@ test("ground heights from Australia, with the sea left out", () => {
   assert.deepEqual([...up].map((v) => (Number.isNaN(v) ? null : v)), [1.5, 2.5, null, null, 3.5, null, null, null]);
   assert.throws(() => readHeights(Buffer.from("<html>an error page</html>")), /another form/);
 });
+
+test("heights stored in strips", () => {
+  const b = Buffer.alloc(260), tags = [[256, 3, 1, 2], [257, 3, 1, 3], [258, 3, 1, 32], [259, 3, 1, 1], [273, 4, 2, 200], [278, 3, 1, 2], [279, 4, 2, 208], [339, 3, 1, 3]];
+  b.write("II", 0, "latin1"); b.writeUInt16LE(42, 2); b.writeUInt32LE(8, 4); b.writeUInt16LE(tags.length, 8);
+  tags.forEach(([tag, kind, count, v], i) => { const at = 10 + i * 12; b.writeUInt16LE(tag, at); b.writeUInt16LE(kind, at + 2); b.writeUInt32LE(count, at + 4); if (kind === 3) b.writeUInt16LE(v, at + 8); else b.writeUInt32LE(v, at + 8); });
+  [216, 232, 16, 8].forEach((v, i) => b.writeUInt32LE(v, 200 + i * 4));
+  [1, 2, 3, 4, 5, 6].forEach((v, i) => b.writeFloatLE(v, 216 + i * 4));
+  assert.deepEqual([...readHeights(b).up], [1, 2, 3, 4, 5, 6]);
+});

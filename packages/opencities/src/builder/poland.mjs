@@ -1,6 +1,7 @@
 // Buildings measured from the air by Poland's survey office (GUGiK), which anyone may use for any purpose if they name the source.
 // One file covers a county, such as Warsaw. Each building is a block with a flat top, at the middle height of the laser points on its roof.
 import { inflateRawSync } from "node:zlib";
+import { readHeights } from "./australia.mjs";
 import { boxOf } from "./geo.mjs";
 import { getBytes } from "./net.mjs";
 
@@ -69,4 +70,43 @@ export async function polandBlocks(counties, [s, w, n, e], say = () => {}) {
     }
   }
   return out;
+}
+
+/** The other way around: [longitude, latitude] as meters east and north in Poland's own grid. */
+export function toGrid(lon, lat) {
+  const F = 1 / 298.257222101, N = F / (2 - F), A = (6378137 / (1 + N)) * (1 + N ** 2 / 4 + N ** 4 / 64), K = 0.9993, rad = Math.PI / 180, c = (2 * Math.sqrt(N)) / (1 + N);
+  const sin = Math.sin(lat * rad), l = (lon - 19) * rad, t = Math.sinh(Math.atanh(sin) - c * Math.atanh(c * sin)), u = Math.atan2(t, Math.cos(l)), v = Math.atanh(Math.sin(l) / Math.hypot(1, t));
+  const up = [N / 2 - (2 * N ** 2) / 3 + (5 * N ** 3) / 16, (13 * N ** 2) / 48 - (3 * N ** 3) / 5, (61 * N ** 3) / 240];
+  const north = up.reduce((s, a, i) => s + a * Math.sin(2 * (i + 1) * u) * Math.cosh(2 * (i + 1) * v), u), east = up.reduce((s, a, i) => s + a * Math.cos(2 * (i + 1) * u) * Math.sinh(2 * (i + 1) * v), v);
+  return [500000 + K * A * east, K * A * north - 5300000];
+}
+
+export const POLAND_GROUND = { name: "Główny Urząd Geodezji i Kartografii (GUGiK), Numeryczny Model Terenu (1 m)", license: "Free for any use, with the source named", url: "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/", used: "Ground heights" };
+const TERRAIN = "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF";
+
+/** Reads the bare ground inside a box of [south, west, north, east], one height every 10 m, and returns a way to ask for it in meters above the sea. The answer is undefined where the survey has none, such as abroad, so the world's heights stay there. */
+export async function polandGround([s, w, n, e], say = () => {}) {
+  say("Reading bare ground heights from Poland's survey office...");
+  // The service leaves whole sheets blank when one request covers many of them, so the map is read in pieces of 2 km. It also drops many requests, so each is tried often.
+  const STEP = 10, SIDE = 200, WIDE = STEP * SIDE, corners = [[w, s], [e, s], [w, n], [e, n]].map(([x, y]) => toGrid(x, y)), edge = (k, pick, by) => Math.floor((pick(...corners.map((c) => c[k])) + by) / WIDE);
+  const [i0, j0] = [0, 1].map((k) => edge(k, Math.min, -50)), [i1, j1] = [0, 1].map((k) => edge(k, Math.max, 50)), across = (i1 - i0 + 1) * SIDE, down = (j1 - j0 + 1) * SIDE, x0 = i0 * WIDE, y1 = (j1 + 1) * WIDE, up = new Float32Array(across * down).fill(NaN), queue = [];
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) queue.push([i, j]);
+  await Promise.all(Array.from({ length: 2 }, async () => {
+    for (let q; (q = queue.pop()); ) {
+      const [x, y] = q.map((v) => v * WIDE), piece = readHeights(await getBytes(`${TERRAIN}?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&COVERAGEID=DTM_PL-KRON86-NH_TIFF&FORMAT=image/tiff&SUBSET=x(${x},${x + WIDE})&SUBSET=y(${y},${y + WIDE})&SCALESIZE=x(${SIDE}),y(${SIDE})`, { timeout: 20_000, tries: 12 }));
+      if (piece.width !== SIDE || piece.height !== SIDE) throw new Error("The ground heights came back in another size.");
+      // Zero stands for no height.
+      piece.up.forEach((v, k) => { if (v) up[((j1 - q[1]) * SIDE + Math.floor(k / SIDE)) * across + (q[0] - i0) * SIDE + (k % SIDE)] = v; });
+    }
+  }));
+  return (lat, lon) => {
+    const [x, y] = toGrid(lon, lat), a = (x - x0) / STEP - 0.5, b = (y1 - y) / STEP - 0.5, i = Math.floor(a), j = Math.floor(b);
+    let z = 0, all = 0;
+    // A single missing height is filled from the ones beside it.
+    for (const [c, r] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) {
+      const v = c >= 0 && r >= 0 && c < across && r < down ? up[r * across + c] : NaN, k = (1 - Math.abs(a - c)) * (1 - Math.abs(b - r));
+      if (!Number.isNaN(v)) { z += v * k; all += k; }
+    }
+    return all > 0.01 ? z / all : undefined;
+  };
 }

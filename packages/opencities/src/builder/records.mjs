@@ -7,7 +7,7 @@ import { COUNTRY, MILFORD, milfordGround, milfordRoofs, SCAN } from "./newzealan
 import { getJson } from "./net.mjs";
 import { overturePieces } from "./overture.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
-import { doubtful, polandBlocks } from "./poland.mjs";
+import { doubtful, POLAND_GROUND, polandBlocks, polandGround } from "./poland.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
 
 /** Each entry covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. */
@@ -96,6 +96,11 @@ export const CITIES = [
   // The laser heights are the middle of each roof, so `middle` keeps them out of the panel of a church or a pitched roof, whose top is higher.
   {
     box: [52.09, 20.85, 52.37, 21.28], bare: 40, outlines: (box, say) => polandBlocks(["1465"], box, say), doubt: doubtful, middle: true,
+    source: { name: "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities", license: "Free for any use, with the source named", url: "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/", used: "Heights of buildings that the map has no height for, from a 2023 laser scan" },
+  },
+  // Kraków. The city has a county of its own, 1261, and the map's north and west edges reach into the county around it, 1206. The world's heights put the Old Town up to 11 m too high, and taking the towers out sank Wawel Hill by 6 m, so the ground comes from the survey office too.
+  {
+    box: [49.96, 19.78, 50.14, 20.23], ground: polandGround, groundSource: POLAND_GROUND, outlines: (box, say) => polandBlocks(["1261", "1206"], box, say), doubt: doubtful, middle: true,
     source: { name: "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities", license: "Free for any use, with the source named", url: "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/", used: "Heights of buildings that the map has no height for, from a 2023 laser scan" },
   },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
-import { doubtful, filesIn, fromGrid, readBlocks } from "../src/builder/poland.mjs";
+import { doubtful, filesIn, fromGrid, readBlocks, toGrid } from "../src/builder/poland.mjs";
 
 const close = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 2e-7, `${a} is not ${b}`));
 const block = (m, year = 2023) => `<bldg:Building gml:id="a"><gen:stringAttribute name="aktZrodla">\n<gen:value>${year}</gen:value></gen:stringAttribute><bldg:measuredHeight uom="meter">${m}</bldg:measuredHeight><gml:exterior><gml:CompositeSurface><gml:exterior>\n<gml:LinearRing><gml:posList>637000 487000 110 637010 487000 110 637010 487010 110 637000 487000 110</gml:posList></gml:LinearRing></gml:exterior></gml:CompositeSurface></gml:exterior></bldg:Building>`;
@@ -11,6 +11,10 @@ test("Poland's grid becomes longitude and latitude", () => {
   close(fromGrid(500000, 0), [19, 47.86765785]);
   close(fromGrid(637000, 487000), [21.00670411, 52.23197742]);
   close(fromGrid(630893.52, 500435.54), [20.92253843, 52.35422442]);
+});
+
+test("longitude and latitude become Poland's grid again", () => {
+  for (const [e, n] of [[500000, 0], [637000, 487000], [566900, 244200], [200000, 600000]]) toGrid(...fromGrid(e, n)).forEach((v, i) => assert.ok(Math.abs(v - [e, n][i]) < 0.02, `${v} is not ${[e, n][i]}`));
 });
 
 test("a block gives its height, outline and year", () => {

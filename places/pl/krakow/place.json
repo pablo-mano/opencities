@@ -1,0 +1,179 @@
+{
+  "id": "pl/krakow",
+  "name": "Kraków",
+  "region": "Lesser Poland Voivodeship",
+  "country": "Poland",
+  "names": {
+    "zh": {
+      "name": "克拉科夫",
+      "region": "小波兰省"
+    },
+    "es": {
+      "name": "Cracovia",
+      "region": "Voivodato de Pequeña Polonia"
+    },
+    "fr": {
+      "name": "Cracovie",
+      "region": "Voïvodie de Petite-Pologne"
+    },
+    "ja": {
+      "name": "クラクフ",
+      "region": "マウォポルスカ県"
+    },
+    "de": {
+      "name": "Krakau",
+      "region": "Woiwodschaft Kleinpolen"
+    },
+    "pt": {
+      "name": "Cracóvia",
+      "region": "Voivodia da Pequena Polónia"
+    },
+    "it": {
+      "name": "Cracovia",
+      "region": "Voivodato della Piccola Polonia"
+    },
+    "ko": {
+      "name": "크라쿠프",
+      "region": "마워폴스카주"
+    },
+    "hi": {
+      "name": "Kraków",
+      "region": "लघुतर पोलैंड वोइवोडीशिप"
+    },
+    "pl": {
+      "name": "Kraków",
+      "region": "województwo małopolskie"
+    },
+    "ru": {
+      "name": "Краков",
+      "region": "Малопольское воеводство"
+    },
+    "he": {
+      "name": "Kraków",
+      "region": "פולין קטן"
+    },
+    "fi": {
+      "name": "Krakova",
+      "region": "Vähä-Puolan voivodikunta"
+    },
+    "ar": {
+      "name": "كراكوف",
+      "region": "محافظة بولندا الصغرى"
+    },
+    "id": {
+      "name": "Kraków",
+      "region": "Provinsi Polandia Kecil"
+    },
+    "tr": {
+      "name": "Kraków",
+      "region": "Küçük Polonya Voyvodalığı"
+    },
+    "vi": {
+      "name": "Kraków",
+      "region": "województwo małopolskie"
+    },
+    "ne": {
+      "name": "Kraków",
+      "region": "województwo małopolskie"
+    }
+  },
+  "kind": "city",
+  "center": [
+    50.06195,
+    19.93686
+  ],
+  "reach": 6000,
+  "population": 806201,
+  "populationSource": "https://www.openstreetmap.org/relation/449696",
+  "qualifies": "Kraków has about 806,201 people.",
+  "osm": "relation/449696",
+  "wikidata": "Q31487",
+  "style": "krakow",
+  "maintainers": [
+    "pablo-mano"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 72772,
+    "drawn": 26000,
+    "recorded": 22221,
+    "floors": 1258,
+    "guessed": 2521,
+    "sections": 3169,
+    "bridges": 425,
+    "trees": 90354,
+    "mappedTrees": 92919
+  },
+  "relief": 76,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      50.0547,
+      19.9358
+    ],
+    "facing": 18,
+    "distance": 620,
+    "rise": 0.27
+  },
+  "walk": {
+    "at": [
+      50.06122,
+      19.93815
+    ],
+    "facing": 52,
+    "rise": -0.2
+  },
+  "landmarks": [
+    {
+      "id": "r2270819",
+      "name": "Wawel Castle",
+      "also": [
+        "w85151350",
+        "w396000369"
+      ]
+    },
+    {
+      "id": "w26195267",
+      "name": "St. Mary's Basilica"
+    },
+    {
+      "id": "w23256528",
+      "name": "Cloth Hall"
+    },
+    {
+      "id": "r13562708",
+      "name": "Barbican"
+    },
+    {
+      "id": "w136648568",
+      "name": "Schindler's Factory"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), Numeryczny Model Terenu (1 m)",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+      "used": "Heights of buildings that the map has no height for, from a 2023 laser scan"
+    }
+  ]
+}
