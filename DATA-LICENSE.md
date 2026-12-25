@@ -33,6 +33,7 @@ The background music on opencities.dev is not in this repository and is not cove
 - **France:** building heights and materials from IGN's [BD TOPO](https://geoservices.ign.fr/bdtopo) and aerial photos from [BD ORTHO](https://geoservices.ign.fr/bdortho), under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/), cropped, recolored and simplified.
 - **Mount Fuji:** contains modified Copernicus Sentinel data 2023, read through Microsoft's Planetary Computer. Fine detail comes from the seamless photo in [GSI Tiles](https://maps.gsi.go.jp/development/ichiran.html), by the Geospatial Information Authority of Japan, edited by OpenCities.
 - **Paris:** trees from the [City of Paris](https://opendata.paris.fr/explore/dataset/les-arbres/), under the ODbL.
+- **Warsaw:** building heights from the [3D building models](https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/) (LoD1, 2024) of Główny Urząd Geodezji i Kartografii (GUGiK), free for any use with the source named. Matched to the map's buildings by OpenCities.
 - **Laser scans and US ground heights:** US Geological Survey, public domain.
 - **Ground heights in places made with `npm run new`:** [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), which combines several open sources.
 - **Landmark shapes** in San Francisco, Chicago and London come from the three MIT projects below, changed to fit this map.
