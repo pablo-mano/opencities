@@ -168,6 +168,12 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "GUGiK, the Polish survey office (surface model)",
+      "license": "ODbL-1.0",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "used": "Shape of National Stadium"
     }
   ]
 }
