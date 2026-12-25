@@ -1,7 +1,7 @@
-// Shapes four landmarks of Kraków from flat pieces, and writes them to places/pl/krakow/buildings/.
+// Shapes four landmarks of Kraków, and its tall chimneys and cooling towers, from flat pieces, and writes them to places/pl/krakow/buildings/.
 // Roof planes come from GUGiK's open LoD2 models, tower heights from its open surface model (NMPT, 0.5 m), and plans from OpenStreetMap.
 // Windows, colors and the stages of the helmets are drawn by eye from the openly licensed photos listed in each file.
-//   node site/scripts/art/krakow.mjs [mary cathedral barbican castle]
+//   node site/scripts/art/krakow.mjs [mary cathedral barbican castle chimneys]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
 import { fromGrid, toGrid } from "../../../packages/opencities/src/builder/poland.mjs";
@@ -227,6 +227,21 @@ SHAPES.castle = () => {
   for (const r of d.senators.roofs) tower.plane(r, 0, BRICK, TILE);
   for (const [i, z] of [231, 238, 245, 252, 259].entries()) for (let k = 0; k < 8; k++) { const a = (k * 45 + (i % 2) * 22.5) * PI / 180, ring = d.senators.foot[0], reach = Array.from({ length: 120 }, (_, j) => j / 10).findLast((v) => within(ring, [c[0] + v * cos(a), c[1] + v * sin(a)])), at = (u, v) => [c[0] + (reach + v) * cos(a) - u * sin(a), c[1] + (reach + v) * sin(a) + u * cos(a)]; tower.add([at(-0.45, -0.5), at(-0.45, 0.2), at(0.45, 0.2), at(0.45, -0.5)].reverse(), z, z + 1.3, { wall: DARK, roofColor: DARK }); }
   tower.save("w85151348", "Senators' Tower", null, ["Krakow - Wawel from balloon - 2.jpg"], "The shape follows the survey office's LoD2 model. Windows and colors are drawn by eye from a photo.", { models: [LOD2] });
+};
+
+/** Chimneys and cooling towers, which would otherwise get rows of windows. Heights are OpenStreetMap's. */
+SHAPES.chimneys = () => {
+  const o = toGrid(center[1], center[0]), CONCRETE = "#bdb9b0", RED = "#b4483a", WHITE = "#e8e5de";
+  for (const [id, name, tall, bands] of [["w295851817", "Chimney of the Kraków power station", 260, 7], ["w1083492175", "Smaller chimney of the Kraków power station", 120, 5], ["w155475479", "Chimney in Bonarka", 100, 5], ["w81050247", "Cooling tower of the Kraków power station", 95], ["w672922900", "Second cooling tower of the Kraków power station", 93]]) {
+    const b = scene.buildings.find((q) => q[0] === id)?.slice(2) ?? scene.parts.find((q) => q[9] === id).slice(10), ring = Array.from({ length: b.length / 2 }, (_, i) => spotOf(o, [b[i * 2], b[i * 2 + 1]]));
+    const x = ring.map((q) => q[0]), y = ring.map((q) => q[1]), c = [(min(...x) + max(...x)) / 2, (min(...y) + max(...y)) / 2], r = (max(...x) - min(...x) + max(...y) - min(...y)) / 4, foot = footOf(id), s = sheet(o, foot), n = bands ? 14 : 12, N = bands ? 16 : 32;
+    for (let i = 0; i < n; i++) {
+      // A chimney narrows evenly and has red and white bands near its top. A cooling tower has a waist at three quarters of its height.
+      const t = (i + 0.5) / n, wide = bands ? 1 - 0.45 * t : 0.62 + 0.38 * (abs(t - 0.75) / 0.75) ** 1.7, color = bands && i >= n - bands ? ((n - 1 - i) % 2 ? WHITE : RED) : CONCRETE;
+      s.stage(c, r * wide, N, 0, foot + (tall * i) / n, foot + (tall * (i + 1)) / n, { wall: color, roofColor: i === n - 1 ? "#4a4846" : color });
+    }
+    s.save(id, name, null, [], `The place, the width at the foot and the height of ${tall} m follow OpenStreetMap. The taper${bands ? " and the number of bands are" : " is"} estimated.`, { models: [] });
+  }
 };
 
 const wanted = process.argv.slice(2);
