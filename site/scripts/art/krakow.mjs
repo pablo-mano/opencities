@@ -1,7 +1,7 @@
-// Shapes three landmarks of Kraków from flat pieces, and writes them to places/pl/krakow/buildings/.
+// Shapes four landmarks of Kraków from flat pieces, and writes them to places/pl/krakow/buildings/.
 // Roof planes come from GUGiK's open LoD2 models, tower heights from its open surface model (NMPT, 0.5 m), and plans from OpenStreetMap.
 // Windows, colors and the stages of the helmets are drawn by eye from the openly licensed photos listed in each file.
-//   node site/scripts/art/krakow.mjs [mary cathedral barbican]
+//   node site/scripts/art/krakow.mjs [mary cathedral barbican castle]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
 import { fromGrid, toGrid } from "../../../packages/opencities/src/builder/poland.mjs";
@@ -22,7 +22,7 @@ function sheet(origin, foot) {
   const size = (r) => abs(r.reduce((s, [x, y], i) => { const [a, b] = r[(i + 1) % r.length]; return s + x * b - a * y; }, 0)) / 2;
   const s = {
     list,
-    add(ring, base, top, o = {}) { if (size(ring) < 0.03) return; const low = max(0, r1(base - foot)), high = r1(top - foot); if (high > low) list.push({ outline: ring.map(at), ...(low && { base: low }), top: high, windows: "none", ...o, ...(o.roofHeight && { roofHeight: r1(o.roofHeight) > high - low ? Math.floor((high - low) * 100) / 100 : r1(o.roofHeight) }) }); },
+    add(ring, base, top, o = {}) { if (size(ring) < 0.03) return; const low = max(0, r1(base - foot)), high = r1(top - foot); if (high > low) list.push({ outline: ring.map(at), ...(low && { base: low }), top: high, windows: "none", ...o, ...(o.roofHeight && { roofHeight: r1(o.roofHeight) > high - low ? Math.floor((high - low) * 100 - 0.01) / 100 : r1(o.roofHeight) }) }); },
     /** A flat roof plane that reaches down to `base`. */
     plane(ring, base, wall, roofColor) {
       const z = ring.map((c) => c[2]), hi = max(...z), lo = min(...z), n = [0, 0, 0];
@@ -50,6 +50,9 @@ function sheet(origin, foot) {
   };
   return s;
 }
+/** A spot of the map in Poland's grid, minus the origin, and the ground's height above the sea at a spot of the grid. */
+const LON = 222640 * cos((center[0] * PI) / 180), spotOf = (o, [x, y]) => { const [e, n] = toGrid(center[1] + x / LON, center[0] + y / 222640); return [e - o[0], n - o[1]]; };
+const heightAt = (o, [e, n]) => { const [lon, lat] = fromGrid(o[0] + e, o[1] + n); return scene.hills.low + ground([(lon - center[1]) * LON, (lat - center[0]) * 222640]); };
 const middle = (r) => [0, 1].map((k) => r.reduce((s, c) => s + c[k], 0) / r.length), near = (r, [x, y], d) => { const [a, b] = middle(r); return hypot(a - x, b - y) < d; };
 /** The corners of a square, counterclockwise from the southwest. */
 const square = ([x, y], half, turn) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const a = (turn * PI) / 180; return [x + half * (i * cos(a) - j * sin(a)), y + half * (i * sin(a) + j * cos(a))]; });
@@ -160,6 +163,70 @@ SHAPES.barbican = () => {
   const line = (a, b, thick) => { const l = hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], p = (q, v) => [q[0] + t[1] * v, q[1] - t[0] * v], ring = (o) => [p(a, -thick), p(b, -thick), p(b, o), p(a, o)]; s.add(ring(0), 0, H(5.7), { wall: BRICK, roofColor: BRICK }); s.add(ring(0.5), H(5.7), H(9), { wall: BRICK, roofColor: BRICK }); s.add(ring(0.7), H(9), H(10.4), { roof: "slope", roofHeight: 1.4, slopeToward: (round((atan2(t[1], -t[0]) * 180) / PI) + 360) % 360, wall: TILE, roofColor: TILE }); wall(a, b, 9, 0.5); for (let u = 1.8; u < l - 1; u += 3) { loop(a, b, u, 3.6); loop(a, b, u, 1); } };
   const [w0, w1, e0, e1] = neck.corners; line(w0, w1, 2.6); line(e0, e1, 2.6); line(w1, e0, 2.2);
   s.save(id, "Barbican", null, data.barbican.photos, "The plan follows OpenStreetMap. No source for the height was found, so the walls use OpenStreetMap's 10 m, and the turrets, about 19 m to their tips, are estimated from photos. Openings, corbels and colors are drawn by eye.", { models: [] });
+};
+
+/** Whether a spot lies in a ring. */
+const within = (r, [x, y]) => r.reduce((on, [a, b], i) => { const [c, d] = r[(i + 1) % r.length]; return b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b) ? !on : on; }, false);
+/** How high the roof is over a spot, or null beside it. */
+function roofAt(roofs, p) {
+  const r = roofs.find((q) => within(q, p)); if (!r) return null;
+  const n = [0, 0, 0]; r.forEach(([x, y, h], i) => { const [a, b, c] = r[(i + 1) % r.length]; n[0] += (y - b) * (h + c); n[1] += (h - c) * (x + a); n[2] += (x - a) * (y + b); });
+  const m = [0, 1, 2].map((k) => r.reduce((s, c) => s + c[k], 0) / r.length); return m[2] - (n[0] * (p[0] - m[0]) + n[1] * (p[1] - m[1])) / n[2];
+}
+
+SHAPES.castle = () => {
+  const d = data.castle, id = "r2270819", s = sheet(d.origin, footOf(id)), CREAM = "#d8c6a6", PALE = "#e3d6bc", STONE = "#d8d0c0", SHADE = "#a89a84", DARK = "#454a50", TILE = "#b5523b", COPPER = "#7fae93", GREY = "#7d897f", WOOD = "#5a4030";
+  const jordan = [177.5, 26.5], taken = scene.buildings.concat(scene.parts.map((p) => [p[9], 0, ...p.slice(10)])).filter((b) => ["w201556905", "w295393288", "w85151348"].includes(b[0])).map((b) => { const q = []; for (let i = 2; i < b.length; i += 2) q.push(spotOf(d.origin, [b[i], b[i + 1]])); return q; });
+  // Three pieces of the model stand on the map as buildings of their own.
+  for (const part of [d.west, d.main]) part.roofs = part.roofs.filter((r) => !taken.some((q) => within(q, middle(r))));
+  for (const [part, wall] of [[d.west, PALE], [d.main, CREAM]]) for (const r of part.roofs) {
+    const m = middle(r), top = max(...r.map((c) => c[2]));
+    if (r.every(([x, y]) => hypot(x - jordan[0], y - jordan[1]) < 7.5) && top > 254) s.plane(r, 255.4, COPPER, COPPER);
+    else if (m[0] > 172 && m[1] > 60) s.plane(r, 0, STONE, GREY);
+    // The sides of a roof are tile too, or its seams show as pale cracks. Only the west wing ends in a gable wall.
+    else if (m[0] < 86 && m[1] < 38) s.plane(r, 0, wall, TILE);
+    else { const eave = min(...r.map((c) => c[2])); s.add(r.map(([x, y]) => [x, y]), 0, eave, { wall, roofColor: TILE }); s.plane(r, eave, TILE, TILE); }
+  }
+  // Two towers of the north front and the one at the east, each with a copper helmet in stages.
+  for (const t of [d.northwest, d.northeast]) { const eave = min(...t.roofs.flat().map((c) => c[2])); s.add(t.foot[0], 0, eave, { wall: CREAM, roofColor: COPPER }); s.add(t.foot[0], eave - 0.5, eave + 0.1, { wall: STONE, roofColor: COPPER }); for (const r of t.roofs) s.plane(r, eave, COPPER, COPPER); }
+  s.stage(jordan, 5.6, 8, 22.5, 0, 255.4, { wall: CREAM, roofColor: COPPER });
+  for (const c of d.chimneys) { s.add(square(c, 0.85, 3), 248, 264.6, { wall: PALE, roofColor: PALE }); s.add(square(c, 1, 3), 264.6, 265.2, { roof: "gable", roofHeight: 0.6, wall: PALE, roofColor: PALE }); }
+  const box = (a, b, u0, u1, z0, z1, out, color) => s.on(a, b, u0, u1, z0, z1, out, { wall: color, roofColor: color });
+  /** Walks along the walls of a wing and gives each long, free stretch to `draw`. */
+  const walls = (wing, least, draw) => {
+    for (const ring of wing.foot) for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length], l = hypot(b[0] - a[0], b[1] - a[1]); if (l < least) continue;
+      const t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], p = (u, v) => [a[0] + t[0] * u + t[1] * v, a[1] + t[1] * u - t[0] * v];
+      draw(a, b, l, p, (u) => roofAt(wing.roofs, p(u, -0.6)), (u) => ![...d.west.foot, ...d.main.foot, d.northwest.foot[0], d.northeast.foot[0], d.senators.foot[0], ...taken].some((q) => within(q, p(u, 0.9))));
+    }
+  };
+  const inCourt = ([x, y]) => x > 104 && x < 157 && y > 6 && y < 79;
+  /** Plain stone-framed windows in rows. */
+  const windows = (rows, w, h, gap) => (a, b, l, p, eave, free) => {
+    if (rows.arcade && inCourt(p(l / 2, 2))) return rows.arcade(a, b, l, p, eave);
+    const n = max(1, Math.floor(l / gap));
+    for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n) * l, top = eave(u), low = heightAt(d.origin, p(u, 1)); if (!top || !free(u)) continue; for (const z of rows) if (z > low + 1.2 && z + h < top - 0.9) { box(a, b, u - w / 2 - 0.22, u + w / 2 + 0.22, z - 0.22, z + h + 0.3, 0.08, STONE); box(a, b, u - w / 2, u + w / 2, z, z + h, 0.15, DARK); } }
+  };
+  // The courtyard: two floors of round arches, and a third of slender columns that carry the eaves.
+  const main = [229.8, 235.4, 241.2, 246.8];
+  main.arcade = (a, b, l, p, eave) => {
+    const n = max(1, round(l / 3.7)), w = l / n, tops = [0.1, 0.5, 0.9].map((k) => eave(k * l)).filter(Boolean); if (!tops.length) return; const top = min(...tops) - 0.4;
+    for (const [z, h] of [[228.2, 5.2], [234.2, 4.9]]) for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) * w, r = w / 2 - 0.3; box(a, b, u - r, u + r, z, z + h - r * 0.9, 0.1, SHADE); box(a, b, u - r * 0.86, u + r * 0.86, z + h - r * 0.9, z + h - r * 0.45, 0.1, SHADE); box(a, b, u - r * 0.5, u + r * 0.5, z + h - r * 0.45, z + h, 0.1, SHADE);
+      if (i % 2) box(a, b, u - 0.6, u + 0.6, z + 1.1, z + 3.1, 0.16, DARK);
+    }
+    box(a, b, 0.1, l - 0.1, 240.3, top, 0.1, SHADE); box(a, b, 0.1, l - 0.1, top - 3.2, top - 1.1, 0.14, "#b08f6c"); box(a, b, 0, l, top - 1.1, top, 0.7, WOOD);
+    for (const z of [233.7, 239.6]) box(a, b, 0, l, z, z + 0.5, 0.3, PALE);
+    box(a, b, 0, l, 240.1, 241, 0.32, PALE); box(a, b, 0, l, 234.2, 235, 0.2, PALE);
+    for (let i = 0; i <= n; i++) { const u = min(l - 0.2, max(0.2, i * w)); box(a, b, u - 0.17, u + 0.17, 241, top - 1.1, 0.42, PALE); if (i < n && i % 2) box(a, b, u + w / 2 - 0.6, u + w / 2 + 0.6, 241.2, 243.6, 0.2, DARK); }
+  };
+  walls(d.main, 4.2, windows(main, 1.5, 2.5, 5)); walls(d.west, 4.2, windows([229.8, 234.2, 238.6], 1.05, 1.7, 4)); for (const t of [d.northwest, d.northeast]) walls(t, 3.4, windows([230.5, 238, 245.5], 1.3, 2.2, 5));
+  s.save(id, "Wawel Castle", null, d.photos, "Walls and roofs follow the survey office's LoD2 model. The windows, the arcades of the courtyard, the chimneys and the colors are drawn by eye from photos, and the arcades are shallow panels on the wall.", { models: [LOD2] });
+  // The Senators' Tower at the south, round and of brick.
+  const BRICK = "#a5634c", tower = sheet(d.origin, footOf("w85151348")), c = [137, -12.5];
+  for (const r of d.senators.roofs) tower.plane(r, 0, BRICK, TILE);
+  for (const [i, z] of [231, 238, 245, 252, 259].entries()) for (let k = 0; k < 8; k++) { const a = (k * 45 + (i % 2) * 22.5) * PI / 180, ring = d.senators.foot[0], reach = Array.from({ length: 120 }, (_, j) => j / 10).findLast((v) => within(ring, [c[0] + v * cos(a), c[1] + v * sin(a)])), at = (u, v) => [c[0] + (reach + v) * cos(a) - u * sin(a), c[1] + (reach + v) * sin(a) + u * cos(a)]; tower.add([at(-0.45, -0.5), at(-0.45, 0.2), at(0.45, 0.2), at(0.45, -0.5)].reverse(), z, z + 1.3, { wall: DARK, roofColor: DARK }); }
+  tower.save("w85151348", "Senators' Tower", null, ["Krakow - Wawel from balloon - 2.jpg"], "The shape follows the survey office's LoD2 model. Windows and colors are drawn by eye from a photo.", { models: [LOD2] });
 };
 
 const wanted = process.argv.slice(2);
