@@ -84,6 +84,26 @@ mast("w389796182", "Q22", 195, "The roof is at 159 m on the map, and the same pa
 mast("w30621990", "Rondo 1", 192, "The roof is at 159 m on the same page.", "https://rondo1.pl/en/about-building/", { floors: [40, tall("building/rondo-1/3416")], year: ["2006", tall("building/rondo-1/3416")] }, ["Rondo 1 Warszawa - widok z Prostej.jpg"]);
 mast("w25742823", "LIM Center", 170, "The roof is at 140 m on the same page.", tall("building/centrum-lim/4308"), { floors: [43, tall("building/centrum-lim/4308")], year: ["1989", tall("building/centrum-lim/4308")] }, ["Warszawa Hotel Marriott 2011.jpg", "Widok z PKiN na hotel Marriott i Dworzec Centralny w Warszawie 2008.jpg"], undefined, 1.3);
 
+// Chałubińskiego 8. The map gives the roof as 140 m, and the lattice mast on it was missing.
+{
+  const CH8 = tall("building/oxford-tower/4367");
+  mast("r19745206", "Chałubińskiego 8", 150, "The roof is at 140 m on the map and at 139 m on the same page.", CH8, { floors: [46, "https://www.cpipg.pl/nieruchomosci/chalubinskiego-8"], year: ["1978", CH8] }, ["Chałubińskiego 8 w Warszawie 2022.jpg", "Warszawa - Chałubińskiego 8 - 23.09.2026 08-28-50.jpg"], (all) => middle(all.filter((s) => s.top === 140).sort((a, b) => size(b.ring) - size(a.ring))[0].ring));
+}
+
+// Warsaw Financial Center. The map stops at the roof. Its red and white mast stands at the north edge, near the west end.
+{
+  const id = "w30621656", all = sectionsOf(id), WFC = tall("building/warsaw-financial-center/2996"), at = [-660, -722.5], ROOF_AT = 144, TIP = 166, BANDS = 6, band = (TIP - ROOF_AT) / BANDS;
+  const bands = Array.from({ length: BANDS }, (_, i) => ({ ring: round8(at, 0.45, 8), base: ROOF_AT + i * band, top: ROOF_AT + (i + 1) * band, windows: "none", wall: i % 2 ? "#c23a34" : "#ece9e4", roofColor: i % 2 ? "#c23a34" : "#ece9e4" }));
+  save(id, "Warsaw Financial Center", { height: [TIP, WFC], floors: [32, "https://www.cpipg.pl/nieruchomosci/warsaw-financial-center"], year: ["1999", WFC] }, [...all, ...bands],
+    { photos: ["2022 Warszawa widok z PKiN na Warsaw Financial Center, wierzchołek, 1.jpg", "2025 Warszawa widok z Varso na wierzchołek Warsaw Financial Center, 1.jpg"], notes: "166 m includes the mast. The roof is at 143.9 m on the same page. Another list gives 165 m. The owner counts 32 floors in its table and 31 in its text, and the Skyscraper Center counts 35. The tower is from OpenStreetMap. The mast's place was worked out from two photos, and its thickness and bands are estimated from them." });
+}
+
+// Warsaw Trade Tower. Its shape on the map already has the mast up to 208 m, so only its facts are given.
+{
+  const WTT = tall("building/warsaw-trade-tower/1524"), known = Object.fromEntries(Object.entries({ height: [208, WTT], floors: [43, WTT], year: ["1999", WTT] }).map(([k, [value, source]]) => [k, { value, source, checked: DAY }]));
+  writeFileSync(`${PLACE}/buildings/w239006640.json`, `${JSON.stringify({ id: "w239006640", name: "Warsaw Trade Tower", by: BY, facts: known, notes: "208 m includes the mast. The same page gives 187.2 m without it, and an engineering paper gives 184 m for the building: https://zenodo.org/record/1316554. The owner also gives 208 m, and counts 42 floors." }, null, 2)}\n`);
+}
+
 /** A tower whose upper roofs move together to the published height. What is lower than `from` stays. */
 function lift(id, name, height, from, facts, notes) {
   const all = sectionsOf(id), top = max(...all.map((s) => s.top)), up = (v) => (v <= from ? v : from + ((v - from) * (height - from)) / (top - from));
@@ -94,8 +114,8 @@ lift("w25911058", "Novotel Warszawa Centrum", 106, 10, { height: [106, NOVOTEL],
 lift("w1456269648", "Studio A", 105, 30, { height: [105, STUDIO], floors: [27, STUDIO], year: ["2025", "https://www.skanska.com/pl/en/press-releases/2026/studio-a-secures-occupancy-permit-and-leases-over-20000-sqm"] }, `${RAISED} Its owner counts 26 floors.`);
 const TOWAROWA = { height: [105, "https://www.gleeds.com/en/projects/towarowa-towers/"], floors: [29, "https://asbud.com/en/investments/towarowa-towers/"], year: ["2024", "https://www.whitemad.pl/en/towarowa-towers-two-new-residential-towers-in-warsaw/"] };
 for (const [id, letter] of [["w1186516012", "A"], ["w1186516013", "B"]]) lift(id, `Towarowa Towers, building ${letter}`, 105, 10, TOWAROWA, `${RAISED} 105 m includes the technical part on top. The roof is at 95 m.`);
-const POINT = "https://www.propertynews.pl/biura/ile-kosztuja-najlepsze-biurowce-w-polsce-niektore-sa-tansze-niz-apartamentowce-premium,203637.html";
-lift("w924778878", "Central Point", 93, 30, { height: [93, POINT], floors: [24, POINT], year: ["2021", "https://www.immobelgroup.com/en/news/central-point-with-occupancy-permit"] }, `${RAISED} Sources disagree: others give 86 m with 22 floors, and 94.65 m with 24.`);
+const POINT = "https://www.strabag.pl/databases/internet/_public/content.nsf/web/AC3BC6AF2DD435E4C12588D7002BA958";
+lift("w924778878", "Central Point", 93, 30, { height: [93, POINT], floors: [25, POINT], year: ["2021", "https://www.immobelgroup.com/en/news/central-point-with-occupancy-permit"] }, `${RAISED} Height and floors are from its builder, after it was finished. While it was being built, the builder gave 94.7 m with 24 floors. Others give 86 m, with 21 or 22 floors.`);
 
 // St. Augustine's Church. The map draws one block, 18.5 m high, without the tower that once was the tallest in Warsaw.
 {
