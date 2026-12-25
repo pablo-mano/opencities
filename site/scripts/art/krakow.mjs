@@ -22,7 +22,7 @@ function sheet(origin, foot) {
   const size = (r) => abs(r.reduce((s, [x, y], i) => { const [a, b] = r[(i + 1) % r.length]; return s + x * b - a * y; }, 0)) / 2;
   const s = {
     list,
-    add(ring, base, top, o = {}) { if (size(ring) < 0.03) return; const low = max(0, r1(base - foot)), high = r1(top - foot); if (high > low) list.push({ outline: ring.map(at), ...(low && { base: low }), top: high, windows: "none", ...o, ...(o.roofHeight && { roofHeight: r1(min(o.roofHeight, high - low)) }) }); },
+    add(ring, base, top, o = {}) { if (size(ring) < 0.03) return; const low = max(0, r1(base - foot)), high = r1(top - foot); if (high > low) list.push({ outline: ring.map(at), ...(low && { base: low }), top: high, windows: "none", ...o, ...(o.roofHeight && { roofHeight: r1(o.roofHeight) > high - low ? Math.floor((high - low) * 100) / 100 : r1(o.roofHeight) }) }); },
     /** A flat roof plane that reaches down to `base`. */
     plane(ring, base, wall, roofColor) {
       const z = ring.map((c) => c[2]), hi = max(...z), lo = min(...z), n = [0, 0, 0];
