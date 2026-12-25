@@ -1,0 +1,130 @@
+{
+  "id": "pl/wilanow",
+  "name": "Wilanów",
+  "region": "Masovian Voivodeship",
+  "country": "Poland",
+  "names": {
+    "zh": {
+      "name": "Wilanów",
+      "region": "马佐夫舍省"
+    },
+    "es": {
+      "name": "Wilanów",
+      "region": "Voivodato de Mazovia"
+    },
+    "fr": {
+      "name": "Wilanów",
+      "region": "Voïvodie de Mazovie"
+    },
+    "ja": {
+      "name": "Wilanów",
+      "region": "マゾフシェ県"
+    },
+    "de": {
+      "name": "Wilanów",
+      "region": "Woiwodschaft Masowien"
+    },
+    "pt": {
+      "name": "Wilanów",
+      "region": "Voivodia da Mazóvia"
+    },
+    "it": {
+      "name": "Wilanów",
+      "region": "Voivodato della Masovia"
+    },
+    "ko": {
+      "name": "Wilanów",
+      "region": "마조프셰주"
+    },
+    "hi": {
+      "name": "Wilanów",
+      "region": "मासोवियन वोईवोडीशिप"
+    },
+    "pl": {
+      "name": "Wilanów",
+      "region": "województwo mazowieckie"
+    },
+    "ru": {
+      "name": "Вилянув",
+      "region": "Мазовецкое воеводство"
+    },
+    "he": {
+      "name": "Wilanów",
+      "region": "מזוביה"
+    },
+    "fi": {
+      "name": "Wilanów",
+      "region": "Masovian voivodikunta"
+    },
+    "ar": {
+      "name": "Wilanów",
+      "region": "محافظة مازوفيا"
+    },
+    "id": {
+      "name": "Wilanów",
+      "region": "Provinsi Mazowsze"
+    },
+    "tr": {
+      "name": "Wilanów",
+      "region": "Mazovya Voyvodalığı"
+    },
+    "vi": {
+      "name": "Wilanów",
+      "region": "województwo mazowieckie"
+    },
+    "ne": {
+      "name": "Wilanów",
+      "region": "województwo mazowieckie"
+    }
+  },
+  "kind": "city",
+  "center": [
+    52.1652,
+    21.0904
+  ],
+  "reach": 4000,
+  "population": 28314,
+  "populationSource": "https://www.openstreetmap.org/relation/2536108",
+  "qualifies": "Wilanów has about 28,314 people.",
+  "osm": "relation/2536108",
+  "wikidata": "Q1887504",
+  "style": "warsaw",
+  "maintainers": [
+    "pablo-mano"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 20599,
+    "drawn": 20599,
+    "recorded": 17025,
+    "floors": 2846,
+    "guessed": 728,
+    "sections": 1404,
+    "bridges": 111,
+    "trees": 65074,
+    "mappedTrees": 14594
+  },
+  "relief": 34,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+      "used": "Heights of buildings that the map has no height for, from a 2023 laser scan"
+    }
+  ]
+}
