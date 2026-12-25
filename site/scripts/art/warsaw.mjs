@@ -44,22 +44,7 @@ function save(id, name, facts, sections, { photos = [], notes }) {
     { photos: ["Varso, July 2024.jpg", "Varso 05.2022.jpg"], notes: "310 m includes the spire. The roof is at 230 m. The tower and the rings on the spire are from OpenStreetMap. How thick the spire is at each height is estimated from photos." });
 }
 
-// The Palace of Culture and Science. The map's steps fit the photo, so they stay. Its shape is kept simple on purpose, as BUILDING.md explains.
-{
-  const id = "r1319250", all = sectionsOf(id), PKIN = "https://pkin.pl/trivia/", STONE = "#c6ae7f", PALE = "#d8cba9", shaft = all.find((s) => s.base === 67 && s.top === 139), belfry = all.find((s) => s.base === 139), clock = all.find((s) => s.base === 168 && s.top === 204), lower = all.find((s) => s.base === 18 && s.top === 67);
-  const ring4 = (ring) => { const m = middle(ring), far = ring.map((p) => [hypot(p[0] - m[0], p[1] - m[1]), p]).sort((a, b) => b[0] - a[0]), out = []; for (const [, p] of far) if (out.length < 4 && out.every((q) => hypot(p[0] - q[0], p[1] - q[1]) > far[0][0] * 0.9)) out.push(p); return out; };
-  /** Small pointed stones along the edge of a roof, as wide as `w`, standing just inside its corners. */
-  const stones = (corners, m, from, tall, w) => corners.map((p) => { const d = hypot(m[0] - p[0], m[1] - p[1]), at = p.map((v, i) => v + ((m[i] - v) / d) * w * 0.9); return { ring: round8(at, w / 1.4, 4, PI / 9), base: from, top: from + tall, roof: "pointed", roofHeight: tall * 0.55, windows: "none", wall: PALE, roofColor: PALE }; });
-  const convex = (ring) => ring.filter((p, i) => { const a = ring.at(i - 1), b = ring[(i + 1) % ring.length]; return (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) > 1; });
-  // Four clock faces, each 6.3 m across, as a stack of thin slabs.
-  const m = middle(clock.ring), faces = clock.ring.flatMap((a, i) => {
-    const b = clock.ring[(i + 1) % 4], c = [0, 1].map((k) => (a[k] + b[k]) / 2), long = hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], side = (c[0] - m[0]) * u[1] - (c[1] - m[1]) * u[0] > 0 ? 1 : -1, n = [u[1] * side, -u[0] * side], N = 9, R = 3.15, MID = 178;
-    return Array.from({ length: N }, (_, k) => { const lo = -R + (2 * R * k) / N, hi = lo + (2 * R) / N, w = Math.sqrt(R * R - ((lo + hi) / 2) ** 2); return { ring: [[-w, 0], [w, 0], [w, 0.35], [-w, 0.35]].map(([s, t]) => [0, 1].map((q) => c[q] + u[q] * s + n[q] * t)), base: MID + lo, top: MID + hi, windows: "none", wall: "#f0ede2", roofColor: "#f0ede2" }; });
-  });
-  save(id, "Palace of Culture and Science", { height: [237, PKIN], floors: [44, PKIN], year: ["1955", PKIN], architect: ["Lev Rudnev", "https://zabytek.pl/en/obiekty/palac-kultury-i-nauki-warszawa"] },
-    [...all, ...faces, ...stones(convex(shaft.ring), middle(shaft.ring), 139, 6, 1.6), ...stones(ring4(belfry.ring), middle(belfry.ring), 168, 5, 1.3), ...stones(convex(lower.ring), middle(lower.ring), 67, 5, 1.6)].map((s) => (s.wall ? s : { ...s, wall: STONE })),
-    { photos: ["Pałac Kultury i Nauki 2019.jpg"], notes: "237 m includes the antenna base added to the spire in 1994. Of its 46 levels, 2 are underground. The main shape is from OpenStreetMap. The clock faces are 6.3 m across, as the Palace says. Their height above the ground, and the stones along the roofs, are estimated from a photo." });
-}
+// The Palace of Culture and Science is a 3D model now, drawn in palace-of-culture.mjs.
 
 // The Royal Castle. The map drew its clock tower 40 m high, and its walls bare brick.
 {

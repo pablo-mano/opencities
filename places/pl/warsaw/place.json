@@ -168,6 +168,18 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "MIT",
+      "url": "https://github.com/pablo-mano/opencities/blob/warsaw-palace-of-culture/site/scripts/art/palace-of-culture.mjs",
+      "used": "Shape of Palace of Culture and Science"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "used": "Heights of the Palace of Culture and Science"
     }
   ]
 }
