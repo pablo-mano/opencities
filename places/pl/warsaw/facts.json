@@ -1433,7 +1433,7 @@
 "w185495273":{"name":"S.B.M. Grenadierów","height":13.8,"floors":4,"use":"apartments"},
 "w186129853":{"name":"Nepali Bazar","height":4,"floors":1,"use":"retail"},
 "w186129856":{"height":17.6,"floors":5,"use":"office","wikidata":"Q113678382"},
-"w186141946":{"name":"Polin Museum of the History of Polish Jews","height":14.2,"floors":4,"use":"public","wikidata":"Q429069"},
+"w186141946":{"name":"POLIN Museum","floors":4,"use":"public","wikidata":"Q429069"},
 "w186307623":{"name":"Komenda Rejonowa Policji Warszawa VII","height":10.8,"floors":3,"use":"police","website":"http://pragapd.policja.waw.pl/"},
 "w186904156":{"name":"Dorodent","height":7.4,"floors":2,"use":"retail","website":"https://dorodent.com.pl/"},
 "w188250947":{"name":"Ostrogski Castle","height":10.8,"floors":3,"use":"palace","wikidata":"Q1478810"},
