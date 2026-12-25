@@ -77,7 +77,7 @@ SHAPES.mary = () => {
   // The bell tower has a low helmet with a lantern and four small domes at its corners.
   shaft(south, 5, Z + 49, [16, 22.3, 28.6, 34.9, 41.8].map((h) => Z + h));
   s.add(square(south, 5.25, T), Z + 49, Z + 49.8, { wall: STONE, roofColor: LEAD });
-  for (const c of square(south, 4, T)) { s.stage(c, 1.25, 8, 0, Z + 49.8, Z + 51.4, { wall: SLATE, roofColor: SLATE }); s.stage(c, 1.45, 8, 0, Z + 51.4, Z + 53, { roof: "dome", roofHeight: 1.6, wall: SLATE, roofColor: SLATE }); s.stage(c, 0.16, 6, 0, Z + 53, Z + 55.6, { ...ROUND, roofHeight: 2.6, wall: GOLD, roofColor: GOLD }); }
+  for (const c of square(south, 4, T)) { s.stage(c, 1.25, 8, 0, Z + 49.8, Z + 51.4, { wall: SLATE, roofColor: SLATE }); s.stage(c, 1.45, 8, 0, Z + 51.4, Z + 53, { roof: "dome", roofHeight: 1.6, wall: SLATE, roofColor: SLATE }); s.stage(c, 0.22, 6, 0, Z + 53, Z + 55.6, { ...ROUND, roofHeight: 2.6, wall: GOLD, roofColor: GOLD }); }
   s.stage(south, 3.7, 8, 22.5 + T, Z + 49.8, Z + 52.6, { wall: SLATE, roofColor: SLATE }); s.stage(south, 4.1, 12, 0, Z + 52.6, Z + 56, { roof: "dome", roofHeight: 3.4, wall: LEAD, roofColor: LEAD });
   s.stage(south, 1.7, 8, 0, Z + 55.4, Z + 59.6, { wall: SLATE, roofColor: SLATE }); s.stage(south, 2.05, 12, 0, Z + 59.6, Z + 61.8, { roof: "dome", roofHeight: 2, wall: LEAD, roofColor: LEAD }); s.stage(south, 0.32, 8, 0, Z + 61.6, data.mary.tops[1], { ...ROUND, roofHeight: 3, wall: GOLD, roofColor: GOLD });
   // The front between the towers: the great window over the porch.
@@ -153,7 +153,7 @@ SHAPES.barbican = () => {
   // The gate toward Kleparz: a deep arch in a block that stands out of the ring.
   const g = rad(gate), G = (u, v) => [v * cos(g) + u * sin(g), v * sin(g) - u * cos(g)], F = R + 1.4, W2 = 4.6, box = (u0, u1, v0, v1, z0, z1, o) => s.add([G(u0, v0), G(u1, v0), G(u1, v1), G(u0, v1)], z0, z1, o);
   for (const k of [-1, 1]) box(min(k * 2.9, k * W2), max(k * 2.9, k * W2), R - 2, F, 0, H(10), { wall: BRICK, roofColor: BRICK });
-  for (const [w, z] of [[2.9, 8.2], [2.4, 8.7], [1.7, 9.1]]) { box(-2.9, -w + 0.01, R - 2, F, H(z - 0.6), H(10), { wall: BRICK, roofColor: BRICK }); box(w - 0.01, 2.9, R - 2, F, H(z - 0.6), H(10), { wall: BRICK, roofColor: BRICK }); }
+  for (const [w, z] of [[2.4, 8.7], [1.7, 9.1]]) { box(-2.9, -w + 0.01, R - 2, F, H(z - 0.6), H(10), { wall: BRICK, roofColor: BRICK }); box(w - 0.01, 2.9, R - 2, F, H(z - 0.6), H(10), { wall: BRICK, roofColor: BRICK }); }
   box(-2.9, 2.9, R - 2, F, H(9), H(10), { wall: BRICK, roofColor: BRICK }); box(-W2 - 0.2, W2 + 0.2, R - 3.6, F + 0.25, H(10), H(12), { roof: "slope", roofHeight: 2, slopeToward: (round(90 - gate) + 360) % 360, wall: TILE, roofColor: TILE });
   { const a = G(-2.9, R + 0.15), b = G(2.9, R + 0.15); s.on(b, a, 0, 5.8, 0, H(6.6), 0.1, { wall: STONE, roofColor: STONE }); s.on(b, a, 1.1, 4.7, 0, H(5.6), 0.2, { roof: "gable", roofHeight: 2.4, ridge: "short", wall: "#4a3527", roofColor: "#4a3527" }); }
   // The neck toward St. Florian's Gate: two walls and an end, a little lower than the ring.
