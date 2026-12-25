@@ -2448,7 +2448,7 @@
 "w501687028":{"name":"A&B Willa Klaudyny","height":13.8,"floors":4,"use":"apartments","website":"https://www.facebook.com/AB-Willa-Klaudyny-111457077290591/"},
 "w503280907":{"height":10.5,"floors":3,"use":"apartments","wikidata":"Q33533043"},
 "w503826349":{"height":10.5,"floors":3,"use":"apartments","wikidata":"Q127375601"},
-"w504034835":{"name":"Copernicus Science Centre","height":7.4,"floors":3,"use":"museum","website":"https://www.kopernik.org.pl/","wikidata":"Q1138064"},
+"w504034835":{"name":"Copernicus Science Centre","floors":3,"use":"museum","website":"https://www.kopernik.org.pl/","wikidata":"Q1138064"},
 "w505193644":{"name":"Pawilon Tańca","use":"arts_centre"},
 "w506185262":{"name":"Katolicka Agencja Informacyjna","height":21,"floors":6,"use":"commercial","website":"https://www.ekai.pl/","wikidata":"Q11737432"},
 "w510569941":{"height":20.4,"floors":6,"use":"apartments","wikidata":"Q61829896"},
