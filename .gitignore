@@ -1,0 +1,7 @@
+__pycache__/
+*.glb
+.DS_Store
+sections.json
+diff.png
+plan.png
+shade.png
