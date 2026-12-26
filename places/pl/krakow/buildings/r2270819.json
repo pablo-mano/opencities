@@ -29,5 +29,5 @@
     "https://commons.wikimedia.org/wiki/File:Krak%C3%B3w,_wie%C5%BCa_Jana_III_Sobieskiego_na_Wawelu.jpg",
     "https://commons.wikimedia.org/wiki/File:Wawel_Castle_in_2015.JPG"
   ],
-  "notes": "The shape is the 3D model in models/wawel-castle.json, drawn by site/scripts/art/wawel-castle.mjs. The arches of the courtyard were counted in photos, and the line of the galleries, the eaves and the tops of the towers follow the laser grid. The heights of the gallery floors, and the windows, are estimated from photos. The height is to the top of the tallest corner tower, above the courtyard."
+  "notes": "The shape is the 3D model in models/wawel-castle.json, drawn by site/scripts/art/wawel-castle.mjs. The arches of the courtyard were counted in photos, and the line of the galleries, the eaves and the tops of the towers follow the laser grid. The heights of the gallery floors, and the windows, are estimated from photos. The height is to the top of the tallest corner tower, above the courtyard, without the thin flagpole that the laser grid shows about 6 m higher."
 }
