@@ -76,7 +76,7 @@
 "w39357529":{"name":"Klasztor Reformatów","height":12.7,"use":"monastery"},
 "w39357530":{"name":"Kościół pw. Świętego Kazimierza Królewicza","use":"church","wikidata":"Q5117212"},
 "w39357536":{"name":"Jan Matejko Academy of Fine Arts","height":26,"use":"university","wikidata":"Q414034"},
-"w39357538":{"name":"Saint Florian's Gate","year":"1300","use":"attraction","wikidata":"Q1363724","height":31},
+"w39357538":{"name":"St. Florian's Gate","year":"1300","use":"attraction","wikidata":"Q1363724"},
 "w39357539":{"name":"Kamienica Bełzińska","height":16.3,"wikidata":"Q86672638"},
 "w39357541":{"name":"Kościół pw. Świętej Anny","use":"church","website":"https://kolegiata-anna.pl/","wikidata":"Q1126134"},
 "w39357543":{"name":"Collegium Witkowskiego","height":14.2,"use":"university","wikidata":"Q9195469"},
@@ -1326,9 +1326,9 @@
 "w199775383":{"name":"Klub Kabaret","height":5.7,"use":"restaurant","website":"https://clubcabaret.pl/"},
 "w199839936":{"name":"Shot Market","height":4.1,"use":"retail"},
 "w200358351":{"name":"Franciscan Church","height":25,"use":"church","website":"https://www.franciszkanska.pl/","wikidata":"Q1328725"},
-"w200499484":{"name":"Arsenał Miejski","height":15.5,"wikidata":"Q9160342"},
-"w200499486":{"name":"Baszta Stolarska","height":34.5,"use":"attraction","wikidata":"Q9166827"},
-"w200814803":{"name":"Baszta Pasamoników","height":34.5,"use":"attraction","wikidata":"Q9166818"},
+"w200499484":{"name":"City Arsenal","height":15.5,"wikidata":"Q9160342"},
+"w200499486":{"name":"Joiners' Tower","height":34.5,"use":"attraction","wikidata":"Q9166827"},
+"w200814803":{"name":"Haberdashers' Tower","height":34.5,"use":"attraction","wikidata":"Q9166818"},
 "w201363824":{"name":"Piekarnia Cukiernia Zaborowscy","height":4.3,"use":"retail"},
 "w201589921":{"name":"Kościół pw. Świętego Idziego","use":"church","wikidata":"Q11746700","height":10.8},
 "w201589922":{"height":15.3,"use":"residential","wikidata":"Q30169513"},
@@ -2903,5 +2903,8 @@
 "r20354340":{"name":"G","height":25.3,"use":"office"},
 "r21094621":{"name":"Teatr KTO","height":13.5,"use":"theatre","wikidata":"Q114244178"},
 "r21427624":{"name":"La Vie House","use":"apartments"},
-"r23069577":{"name":"Institute of Pharmacology, Polish Academy of Sciences","height":10.8,"use":"research","website":"http://if-pan.krakow.pl/"}
+"r23069577":{"name":"Institute of Pharmacology, Polish Academy of Sciences","height":10.8,"use":"research","website":"http://if-pan.krakow.pl/"},
+"w200499482":{"name":"City Wall west of St. Florian's Gate"},
+"w25247417":{"name":"City Wall east of St. Florian's Gate"},
+"w200499485":{"name":"Carpenters' Tower"}
 }
