@@ -1,6 +1,6 @@
 // The five landmarks of Ursynów, drawn in code and put on the map.
 // Outlines come from OpenStreetMap, and heights from GUGiK's open surface model (NMPT, 0.5 m). Windows, colors and small details are read from openly licensed photos.
-// Run with: node site/scripts/art/ursynow.mjs [names]. What lies on the ground follows the map's ground, so run it again after the ground changes.
+// Run with: node site/scripts/art/ursynow.mjs [names]. What lies on the ground follows the map's ground, so run it again after the ground changes. The hill Kazurka and its bike tracks are in kazurka.mjs.
 import { readFileSync, writeFileSync } from "node:fs";
 import { grounds } from "./grounds.mjs";
 import { box, sides } from "./masonry.mjs";
@@ -245,20 +245,12 @@ function hill() {
   return { m };
 }
 
-/** Kazurka: a sandy top, worn by feet and bikes. */
-function kazurka() {
-  const at = [(21.0443 - 21.035) * 111320 * cos(deg(52.1455)), (52.1367 - 52.1455) * 111320], m = model(at), SAND = "ground #b7a27d";
-  m.drape(SAND, Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 2 * PI, r = 10 + 3 * sin(a * 2 + 1) + 1.5 * sin(a * 5); return [at[0] + r * cos(a), at[1] + r * sin(a)]; }), 1.2);
-  return { m };
-}
-
 const ALL = {
   "ursynow-ascension": { make: near(church), name: "Church of the Ascension", building: "w949228006", replaces: ["w176309090"], notes: `${MEASURED} The bell tower stands in the same model. The number of windows in the copper walls is estimated. ${COLORS}` },
   "ursynow-krasinski-palace": { make: near(krasinski), name: "Krasiński Palace", building: "w240819068", notes: `${MEASURED} Trees hide parts of the back, so its windows are estimated. Statues are simple shapes. ${COLORS}` },
   "ursynow-sluzewiec-grandstand": { make: near(grandstand), name: "Służewiec Racecourse", building: "w169247553", notes: `${MEASURED} The seats and the inside of the stand are hidden from the scan, so their heights are estimated. ${COLORS}` },
   "ursynow-natolin-palace": { make: near(natolin), name: "Natolin Palace", building: "w96580389", notes: `${MEASURED} The paintings in the open hall are left out, and the griffins are simple shapes. ${COLORS}` },
   n1137779926: { make: hill, simple: true, name: "Kopa Cwila", building: "n1137779926", notes: "The hill itself is the map's ground, from GUGiK's laser scan. The benches at the top are placed by eye after openly licensed photos on Wikimedia Commons." },
-  n38449976: { make: kazurka, simple: true, name: "Kazurka", building: "n38449976", notes: "The hill itself is the map's ground, from GUGiK's laser scan. Its worn sandy top is placed by eye after openly licensed photos on Wikimedia Commons." },
 };
 const chosen = process.argv.slice(2);
 for (const [id, o] of Object.entries(ALL)) if (!chosen.length || chosen.includes(id)) await install(id, { source: SELF, ...o });

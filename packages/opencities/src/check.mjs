@@ -320,7 +320,9 @@ export function checkJoins(place, scene) {
   return bad;
 }
 
-/** Squares and stairs below the street, in place.json. */
+/** How many triangles one piece of finely drawn ground may have, so a phone can draw it. */
+const FINEST = 6000;
+/** Squares and stairs below the street, and finely drawn ground, in place.json. */
 export function checkPits(pits, { center, reach }) {
   if (!Array.isArray(pits)) return ["\"pits\" must be a list"];
   const bad = [], { to } = project(center), near = (p) => spot(p) && to({ lat: p[0], lon: p[1] }).every((v) => Math.abs(v) / 2 < reach);
@@ -328,7 +330,12 @@ export function checkPits(pits, { center, reach }) {
     const say = (m) => bad.push(`pit ${p?.name ?? i + 1} ${m}`);
     if (!text(p?.name, 80)) say("needs a \"name\"");
     if (!Array.isArray(p?.edge) || p.edge.length < 3 || !p.edge.every((c) => c?.length === 2 && near(c))) say("needs an \"edge\" of three or more [latitude, longitude] corners on the map");
-    if (!p?.floor?.length || !p.floor.every((f) => f?.length > 2 && f.every((c) => c?.length === 3 && near(c.slice(0, 2)) && Number.isFinite(c[2])))) say("needs a \"floor\" of flat pieces, each with three or more [latitude, longitude, meters above the sea] corners");
+    if (p?.points !== undefined) {
+      const { points } = p;
+      if (!Array.isArray(points) || !points.every((c) => c?.length === 3 && near(c.slice(0, 2)) && Number.isFinite(c[2]))) say("needs \"points\" as [latitude, longitude, meters above the sea]");
+      else if (!p.floor?.length || !p.floor.every((f) => f?.length === 3 && f.every((n) => Number.isInteger(n) && n >= 0 && n < points.length))) say("needs a \"floor\" of triangles, each with the numbers of three of its \"points\"");
+      else if (p.floor.length > FINEST) say(`has ${p.floor.length} triangles, over the limit of ${FINEST}`);
+    } else if (!p?.floor?.length || !p.floor.every((f) => f?.length > 2 && f.every((c) => c?.length === 3 && near(c.slice(0, 2)) && Number.isFinite(c[2])))) say("needs a \"floor\" of flat pieces, each with three or more [latitude, longitude, meters above the sea] corners");
   });
   const corners = pits.reduce((n, p) => n + (p?.edge?.length ?? 0), 0);
   if (corners > EDGES) bad.push(`the edges of all pits have ${corners} corners, over the limit of ${EDGES}`);

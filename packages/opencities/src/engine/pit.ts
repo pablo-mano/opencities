@@ -1,7 +1,9 @@
 import type { Ground, Hills } from "./hills.ts";
 
-/** A square below the street, or open stairs down to a passage. `edge` is where the ground is cut open, as [east, south] in local meters. `floor` is what lies inside, as flat pieces with the height of each corner. */
-export type Pit = { edge: [x: number, z: number][]; floor: [x: number, z: number, up: number][][] };
+type Spot = [x: number, z: number, up: number];
+/** A square below the street, open stairs down to a passage, or ground drawn finer than the map's own. `edge` is where the ground is cut open, as [east, south] in local meters. `floor` is what lies inside, as flat pieces with the height of each corner. With `points`, a piece lists numbers of points instead, so neighbors share their corners and the ground is lit as one smooth surface. */
+export type Pit = { edge: [x: number, z: number][]; points?: Spot[]; floor: Spot[][] | number[][] };
+const piecesOf = ({ points, floor }: Pit) => (points ? (floor as number[][]).map((f) => f.map((i) => points[i])) : (floor as Spot[][]));
 
 /** How many corners the edges may have in all, so a phone can draw them. */
 export const EDGES = 96;
@@ -31,20 +33,40 @@ export function nearPit(pits: Pit[], room = 2) {
   return (x: number, z: number) => spans.some(([a, b, c, d]) => x > a - room && z > b - room && x < c + room && z < d + room);
 }
 
+/** How wide the squares are that the pieces of a floor are sorted into, in meters. */
+const SQUARE = 4;
+/** Finds the piece of a floor under a spot. A finely drawn hill has thousands, and people, cars and trees ask all the time. */
+function finder(floor: { ring: Spot[]; level: Ground }[]) {
+  const squares = new Map<string, typeof floor>();
+  for (const f of floor) {
+    const [a, b, c, d] = spanOf(f.ring).map((v) => Math.floor(v / SQUARE));
+    for (let i = a; i <= c; i++) for (let j = b; j <= d; j++) { const k = `${i},${j}`, l = squares.get(k); if (l) l.push(f); else squares.set(k, [f]); }
+  }
+  return (x: number, z: number) => {
+    const here = squares.get(`${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`);
+    return here?.find((f) => holds(f.ring, x, z));
+  };
+}
+
 /** The ground with the pits in it, so people walk on their floors and down their stairs. */
 export function sunk(ground: Ground, pits: Pit[]): Ground {
-  const all = pits.map((pit) => ({ edge: pit.edge, near: nearPit([pit], 0), floor: pit.floor.map((ring) => ({ ring, level: levelOf(ring) })) }));
+  const all = pits.map((pit) => {
+    const floor = piecesOf(pit).map((ring) => ({ ring, level: levelOf(ring) }));
+    // Between the pieces lies the first one, or the map's own ground, which the rim of finely drawn ground follows.
+    return { edge: pit.edge, near: nearPit([pit], 0), under: finder(floor), rest: pit.points ? ground : floor[0].level };
+  });
   return (x, z) => {
-    for (const p of all) if (p.near(x, z) && holds(p.edge, x, z)) return (p.floor.find((f) => holds(f.ring, x, z)) ?? p.floor[0]).level(x, z);
+    for (const p of all) if (p.near(x, z) && holds(p.edge, x, z)) return (p.under(x, z)?.level ?? p.rest)(x, z);
     return ground(x, z);
   };
 }
 
 /** The floors of the pits, and a wall wherever the ground or the next piece of floor is higher. Corners are [x, up, z], three for each triangle. */
-export function pitWalls(pits: Pit[], ground: Ground, triangulate: (ring: [number, number][]) => number[][]) {
+export function pitWalls(pits: Pit[], ground: Ground, triangulate: (ring: [number, number][]) => number[][], cell = 20) {
   const position: number[] = [], normal: number[] = [], under = sunk(ground, pits);
   const tri = (n: number[], ...p: number[][]) => { for (const q of p) { position.push(...q); normal.push(...n); } };
-  for (const { floor } of pits) for (const ring of floor) {
+  for (const pit of pits.filter((p) => p.points)) smooth(pit, position, normal, ground, cell);
+  for (const pit of pits.filter((p) => !p.points)) for (const ring of piecesOf(pit)) {
     const level = levelOf(ring), up = [level(0, 0) - level(1, 0), 1, level(0, 0) - level(0, 1)], long = Math.hypot(...up);
     for (const t of triangulate(ring.map(([x, z]) => [x, z]))) tri(up.map((v) => v / long), ...t.map((i) => [ring[i][0], ring[i][2], ring[i][1]]));
     ring.forEach((a, i) => {
@@ -67,6 +89,31 @@ export function pitWalls(pits: Pit[], ground: Ground, triangulate: (ring: [numbe
     });
   }
   return { position, normal };
+}
+
+/** How far the hem of finely drawn ground reaches under the ground around it, in meters. */
+const HEM = 0.4;
+/** The triangles of finely drawn ground, with soft light over their shared corners. Its rim lies on the map's own ground, so it needs no walls, only a narrow hem under that ground to hide the seam. */
+function smooth({ points = [], floor }: Pit, position: number[], normal: number[], ground: Ground, cell: number) {
+  const up = points.map(() => [0, 0, 0]), faces = floor as number[][];
+  for (const [a, b, c] of faces) {
+    const [p, q, r] = [points[a], points[b], points[c]], u = [q[0] - p[0], q[2] - p[2], q[1] - p[1]], v = [r[0] - p[0], r[2] - p[2], r[1] - p[1]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], way = n[1] < 0 ? -1 : 1;
+    for (const i of [a, b, c]) for (let k = 0; k < 3; k++) up[i][k] += n[k] * way;
+  }
+  const sides = new Map<string, [number, number, number]>();
+  for (const [a, b, c] of faces) for (const [i, j, k] of [[a, b, c], [b, c, a], [c, a, b]]) { const key = i < j ? `${i},${j}` : `${j},${i}`; if (!sides.delete(key)) sides.set(key, [i, j, k]); }
+  // The rim is lit like the ground around it, which looks one square to each side.
+  for (const i of new Set([...sides.values()].flatMap(([a, b]) => [a, b]))) { const [x, z] = points[i]; up[i] = [ground(x - cell, z) - ground(x + cell, z), 2 * cell, ground(x, z - cell) - ground(x, z + cell)]; }
+  for (const n of up) { const long = Math.hypot(...n) || 1; for (let k = 0; k < 3; k++) n[k] /= long; }
+  for (const f of faces) for (const i of f) { const [x, z, y] = points[i]; position.push(x, y, z); normal.push(...up[i]); }
+  for (const [i, j, k] of sides.values()) {
+    const [a, b, c] = [points[i], points[j], points[k]], long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    let x = (b[1] - a[1]) / long, z = (a[0] - b[0]) / long;
+    if (x * (c[0] - a[0]) + z * (c[1] - a[1]) > 0) [x, z] = [-x, -z];
+    const hem = ([px, pz, py]: Spot) => [px + x * HEM, py - HEM / 4, pz + z * HEM], [p, q] = [[a[0], a[2], a[1]], [b[0], b[2], b[1]]], [r, s] = [hem(a), hem(b)];
+    for (const [corner, n] of [[p, i], [q, j], [s, j], [p, i], [s, j], [r, i]] as [number[], number][]) { position.push(...corner); normal.push(...up[n]); }
+  }
 }
 
 /** Keeps a round body out of the walls of a pit, by the closest place where the ground is too high to step on. */
