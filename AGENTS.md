@@ -54,6 +54,8 @@ Two rules come first:
 | `npm run tiles -- us/philadelphia us/camden` | Cut places into the tiles of the shared map, for the test page at `/shared-map`. Only needed when you work on the shared map |
 | `npm run ready -- us/portland` | Do everything a new or changed place needs before its pull request, and write the description. The site may be running already, or it starts it |
 | `npm run review -- 31` | For maintainers: prepare the review of a pull request, or of every one that only changes buildings with `npm run review -- buildings`. See [docs/reviewing.md](docs/reviewing.md) |
+| `npm run finish -- 31` | For the owner: merge a reviewed pull request, push, check the live pages and clean up |
+| `npm run tune -- it/rome tune.mp3` | For the owner: check a place's tune, put it in the music store and add it to the list |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -79,7 +81,11 @@ Two rules come first:
 | `site/` | opencities.dev (Next.js) |
 | `site/src/lib/claims.ts` | Reads which places people are building now from the open issues and pull requests, for the search and the list of places |
 | `site/src/i18n/` | Every word on the site, one file per language |
-| `site/src/lib/analytics.ts` | Counts visits to opencities.dev with PostHog, without cookies or recordings. It is off unless `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST` are set, so forks and local copies send nothing. Never send what a visitor types: put `ph-no-capture` on anything that shows it. If you change what is sent, change `privacy.posthog` in every language too. It also counts each browser once as a new explorer (`explorers.ts`, `privacy.count`), and the home page shows the total when `POSTHOG_READ_KEY` is set (`api/explorers`) |
+| `live/` | The small Cloudflare server that lets people who roam the same map see each other. `live/src/rules.ts` holds the message format, the limits and the list of emoji. See [live/README.md](live/README.md) |
+| `site/src/lib/live.ts` | Connects a roaming visitor to that server. It is off unless `NEXT_PUBLIC_LIVE_URL` is set, so forks and local copies connect to nothing. **Never send anything a visitor types**: only the avatar, its place on the map, and the numbers of a name and an emoji from fixed lists. The names are `walk.names` in `site/src/i18n/`, 100 in every language and in the same order. Never move or remove one, and keep them kind in every language. If you change what others can see or what the server keeps, change the `privacy.live` lines in every language too |
+| `site/src/components/here.ts`, `site/src/app/api/here` | How many people roam in Public now, in each place, for its roam button. Everybody shares an answer for 30 seconds. Nothing shows when it is 0 |
+| `packages/opencities/src/engine/explore/others.ts`, `bubble.ts`, `track.ts` | Draws the other people: smooth movement, names from any distance, emoji, and arrows toward people out of view |
+| `site/src/lib/analytics.ts` | Counts visits to opencities.dev with PostHog, without cookies or recordings. It is off unless `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST` are set, so forks and local copies send nothing. Never send what a visitor types: put `ph-no-capture` on anything that shows it. If you change what is sent, change the `privacy.count` lines in every language too. It also counts each browser once as a new explorer (`explorers.ts`, `privacy.count`), and the home page shows the total when `POSTHOG_READ_KEY` is set (`api/explorers`) |
 
 ## Rules on sources
 
@@ -144,7 +150,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - Above about 5,000 triangles, the full shape loads only within about 600 meters. From farther away people see a simple version with the same height, outline and colors, and its small pieces joined together. It may look different, and that is fine.
 - Every section must stay within 15 meters of the building's outline on the map.
 - **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once, and in Turku the city's own scan. Many cities elsewhere publish their own, and `builder/turku.mjs` shows how to add one.
-- **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
+- **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. Add `night` at the end for the same four after dark. It needs a browser, as described under "Improve the look".
 
 ## Add a famous bridge
 
@@ -198,7 +204,7 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 - `at` is the model's own spot, as `[lat, lon]`.
 - `corners` holds `[east, up, north]` for each corner in whole decimeters from that spot. Each corner is written as the difference from the one before it.
 - `faces` is a list of `["#cdc3b1", "stone", 0, 1, 2, ...]`: a color, a kind (`plain`, `windows`, `glass`, `stone`, `bands`, or `lit`, which glows after dark), then three corner numbers for each triangle.
-- A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it. If you measured the road, add `along`: its middle line from one side to the other, as `[lat, lon, height]` in meters above the map's zero. `npm run roads` and `npm run new` then lay the map's road on those heights, and leave out the map's own posts between the two `ends`, where the model has piers. The line may go on past the ends, over an approach that you measured too. Run `npm run roads` after adding it.
+- A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it. If you measured the road, add `along`: its middle line from one side to the other, as `[lat, lon, height]` in meters above the map's zero. `npm run roads` and `npm run new` then lay the map's road on those heights, and leave out the map's own posts between the two `ends`, where the model has piers. The line may go on past the ends, over an approach that you measured too. Run `npm run roads` after adding it. Heights must be within 200 m of the map's lowest ground.
 - `source`, `license` and `notes` are required. The license must be an open one. Credit the project in `sources` in `place.json`, and keep its notice in `DATA-LICENSE.md`.
 - `near` is true when the model has a detailed version. One light model can be at most 600 KB.
 
@@ -311,6 +317,7 @@ Each place can open with its own music. **Nobody has to add any.** A place witho
 | | What we look for |
 | --- | --- |
 | **Style** | Music the place is known for, such as mariachi for Mexico City. Cheerful or calm, and pleasant to hear again |
+| **Speed** | Slow is always fine. Never faster than 120 beats per minute, and no double-time drums that make a slower tune feel rushed |
 | **Different** | A rhythm, speed and group of instruments that no other place has. Listen to a few on the site first |
 | **Length** | About 2 minutes, and between 1:30 and 2:30 |
 | **Instrumental** | No singing, speech or sound effects |
