@@ -165,6 +165,12 @@
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow.mjs",
       "used": "Shapes of the Church of the Ascension, Krasiński Palace, the stand of Służewiec Racecourse and the tops of Kopa Cwila and Kazurka, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow-town-hall.mjs",
+      "used": "Shape of Ursynów Town Hall, made from OpenStreetMap and GUGiK data"
     }
   ]
 }
