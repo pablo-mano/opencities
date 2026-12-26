@@ -55,12 +55,16 @@ export function sunk(ground: Ground, pits: Pit[]): Ground {
 export function pitWalls(pits: Pit[], ground: Ground, triangulate: (ring: [number, number][]) => number[][]) {
   const position: number[] = [], normal: number[] = [], under = sunk(ground, pits);
   const tri = (n: number[], ...p: number[][]) => { for (const q of p) { position.push(...q); normal.push(...n); } };
+  // Two pieces that share both corners of a side meet there without a wall.
+  const spot = (c: number[]) => c.join(), shared = new Set<string>(), seen = new Set<string>();
+  for (const { floor } of pits) for (const ring of floor) ring.forEach((a, i) => { const [p, q] = [spot(a), spot(ring[(i + 1) % ring.length])], key = p < q ? `${p} ${q}` : `${q} ${p}`; if (seen.has(key)) shared.add(key); else seen.add(key); });
   for (const { floor } of pits) for (const ring of floor) {
     const level = levelOf(ring), up = [level(0, 0) - level(1, 0), 1, level(0, 0) - level(0, 1)], long = Math.hypot(...up);
     for (const t of triangulate(ring.map(([x, z]) => [x, z]))) tri(up.map((v) => v / long), ...t.map((i) => [ring[i][0], ring[i][2], ring[i][1]]));
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length], far = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (far < 0.01) return;
+      const [p, q] = [spot(a), spot(b)];
+      if (far < 0.01 || shared.has(p < q ? `${p} ${q}` : `${q} ${p}`)) return;
       let out = [(b[1] - a[1]) / far, (a[0] - b[0]) / far];
       if (holds(ring, (a[0] + b[0]) / 2 + out[0] * 0.02, (a[1] + b[1]) / 2 + out[1] * 0.02)) out = out.map((v) => -v);
       // Short steps, because the ground above bends. Each looks just outside, a little in from its ends, so a corner never finds the wrong neighbor.
