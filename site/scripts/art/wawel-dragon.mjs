@@ -5,10 +5,13 @@
 import { writeFileSync } from "node:fs";
 import { fromGrid } from "../../../packages/opencities/src/builder/poland.mjs";
 import { abs, box, cos, cut, egg, hypot, join, lighten, max, mesh, min, noise, PI, rod, sin } from "./sculpt.mjs";
+import { groundAt } from "./lod2.mjs";
 import { glb, shape } from "./tools.mjs";
 
 const BRONZE = "metal #66705c", ROCK = "stone #cfc09c", FIRE = "lamp #ff8a1f";
 const EAST = 566811.2, NORTH = 243286.05, TOP = 2.3, FACING = 258, ROCK_FACES = 210;
+// The square is at 207.3 m above the sea. The map's own ground is higher here, and the `pits` in place.json bring it down.
+const SINK = 207.3 - groundAt("pl/krakow")(EAST, NORTH);
 
 /** A thick line through points, each [x, y, z, half its thickness]. */
 const tube = (points, k = 0.08) => (x, y, z) => { let d = 99; for (let i = 1; i < points.length; i++) { const a = points[i - 1], b = points[i]; d = join(d, rod(x, y, z, a, b, a[3], b[3]), k); } return d; };
@@ -82,13 +85,13 @@ else {
   const add = async (m, f, bounds, cell, error, faces) => {
     const net = mesh(f, bounds, cell), part = await lighten({ ...net, name: "part", color: Array.from({ length: net.position.length / 3 }, () => [1, 1, 1]) }, error), a = ((180 - faces) * PI) / 180, c = cos(a), s = sin(a), pos = [], nor = [];
     const turn = (list, i, up) => [list[i] * c + list[i + 2] * s, list[i + 1] + up, list[i + 2] * c - list[i] * s];
-    for (const i of part.index) { pos.push(...turn(part.position, i * 3, TOP)); nor.push(...turn(part.normal, i * 3, 0)); }
+    for (const i of part.index) { pos.push(...turn(part.position, i * 3, TOP + SINK)); nor.push(...turn(part.normal, i * 3, 0)); }
     all.sets.set(m, pos); all.normals.set(m, nor); console.log(m, pos.length / 9);
   };
   await add(ROCK, rock, [-3.9, -TOP - 0.4, -2.4, 3.9, 0.4, 2.4], 0.06, 0.01, ROCK_FACES);
   await add(BRONZE, dragon, [-1.6, -0.2, -1.35, 1.6, 6.15, 1.75], 0.03, 0.005, FACING);
   await add(FIRE, flame, [-0.6, 5.2, 0, 0.7, 6.7, 2.2], 0.035, 0.008, FACING);
   const file = process.argv[2] ?? "wawel-dragon.glb"; writeFileSync(file, glb(all));
-  let n = 0, high = 0, wrong = 0; for (const [m, p] of all.sets) { n += p.length / 9; for (let i = 0; i < p.length; i++) { if (!Number.isFinite(p[i])) wrong++; if (m === BRONZE && i % 3 === 1) high = max(high, p[i]); } }
+  let n = 0, high = 0, wrong = 0; for (const [m, p] of all.sets) { n += p.length / 9; for (let i = 0; i < p.length; i++) { if (!Number.isFinite(p[i])) wrong++; if (m === BRONZE && i % 3 === 1) high = max(high, p[i] - SINK); } }
   console.log(`${file}: ${n} triangles, the dragon's top is ${high.toFixed(2)} m above the ground, ${wrong} bad numbers`);
 }
