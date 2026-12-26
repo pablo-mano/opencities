@@ -129,52 +129,11 @@
     "facing": 44
   },
   "landmarks": [
-    {
-      "id": "w949228006",
-      "name": "Church of the Ascension",
-      "names": {
-        "zh": "天主教華沙主升天教堂",
-        "pl": "Kościół Wniebowstąpienia Pańskiego w Warszawie"
-      }
-    },
-    {
-      "id": "w240819068",
-      "name": "Krasiński Palace",
-      "names": {
-        "de": "Krasiński-Palais",
-        "it": "Palazzo Krasiński",
-        "pl": "Pałac Krasińskich na Ursynowie"
-      }
-    },
-    {
-      "id": "w169247553",
-      "name": "Służewiec Racecourse",
-      "wikidata": "Q2083725",
-      "names": {
-        "es": "Hipódromo de Służewiec",
-        "ja": "スウジェビエツ競馬場",
-        "de": "Pferderennbahn Służewiec",
-        "pl": "Tor wyścigów konnych Służewiec",
-        "ru": "Ипподром Служевец"
-      }
-    },
-    {
-      "id": "n38449976",
-      "name": "Kazurka",
-      "wikidata": "Q9381092",
-      "names": {
-        "pl": "Wzgórze Trzech Szczytów"
-      }
-    },
-    {
-      "id": "n1137779926",
-      "name": "Kopa Cwila",
-      "wikidata": "Q11743303",
-      "names": {
-        "es": "Montículo de Cwil",
-        "pl": "Kopa Cwila"
-      }
-    }
+    {"id":"w949228006","name":"Church of the Ascension","names":{"zh":"天主教華沙主升天教堂","pl":"Kościół Wniebowstąpienia Pańskiego w Warszawie"}},
+    {"id":"w240819068","name":"Krasiński Palace","names":{"de":"Krasiński-Palais","it":"Palazzo Krasiński","pl":"Pałac Krasińskich na Ursynowie"}},
+    {"id":"w169247553","name":"Służewiec Racecourse","wikidata":"Q2083725","names":{"es":"Hipódromo de Służewiec","ja":"スウジェビエツ競馬場","de":"Pferderennbahn Służewiec","pl":"Tor wyścigów konnych Służewiec","ru":"Ипподром Служевец"}},
+    {"id":"w96580389","name":"Natolin Palace","wikidata":"Q452316","names":{"zh":"納托林","fr":"Natolin","ja":"ナトリン","de":"Potocki-Palast","it":"Natolin","pl":"Zespół pałacowo-parkowy w Natolinie","ru":"Натолинский парк","vi":"Natolin"}},
+    {"id":"n1137779926","name":"Kopa Cwila","wikidata":"Q11743303","names":{"es":"Montículo de Cwil","pl":"Kopa Cwila"}}
   ],
   "sources": [
     {

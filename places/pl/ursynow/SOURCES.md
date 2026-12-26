@@ -4,4 +4,5 @@ These parts of the map are under other terms than the rest of the city data. See
 
 - **Ground:** heights every 20 m from the [digital terrain model](https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/) by Główny Urząd Geodezji i Kartografii (GUGiK), free for any use, with the source named. They are read from [Mapterhorn](https://mapterhorn.com/), which joins open height data into tiles.
 - **Buildings:** heights that the map doesn't have, from GUGiK's [3D building models](https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/) (LoD1), with the same free use.
-- **Models:** the church, Krasiński Palace and the racecourse stand are drawn from OpenStreetMap, under the ODbL, with heights from GUGiK's [surface model (NMPT)](https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/), and colors and small details estimated from openly licensed photos.
+- **Models:** the church, Krasiński Palace, Natolin Palace and the racecourse stand are drawn from OpenStreetMap, under the ODbL, with heights from GUGiK's [surface model (NMPT)](https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/), and colors and small details estimated from openly licensed photos.
+- **Border:** the districts' border in OpenStreetMap, under the ODbL, except that Natolin Park and its palace are on this map and not on Wilanów's.

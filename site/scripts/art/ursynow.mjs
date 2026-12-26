@@ -196,6 +196,47 @@ function grandstand(far) {
   return t.done();
 }
 
+// ---- the summer palace of 1782 in Natolin, by Szymon Bogumił Zug. x runs from the drive to the round hall that opens on the park.
+function natolin(far) {
+  const t = builder([2630.9, -559], deg(28), 106.45, far), { k, s } = t, WALL = "paint #ece7da", BASE = "stone #b9a48a", COPPER = "copper #9fc4b5", SHUT = "paint #cfcbbb", DOOR = "wood #a9692f", SHADE = "paint #d9d3c3";
+  const FLOOR = 1.55, TOP = 10.65, CORNICE = 9.35, R = 5.7, X = 5.05, low = [2.35, 5], up = [6.7, 8.6], HOLE = arc(X, 0, 5, 1.05, 2 * PI - 1.05, far ? 8 : 20);
+  // The outline has a deep court on the drive side, and a round bite where the open hall is.
+  const ring = [[-7.2, -12.6], [7.45, -12.3], [7.45, -4.35], ...[...HOLE].reverse(), [7.45, 4.35], [7.45, 12.6], [-7.2, 12.9], [-7.2, 4.6], [-2.4, 4.6], [-2.4, -4.5], [-7.2, -4.5]];
+  const isHall = (f) => f.long < 2.6, shutters = (f, list) => { if (!far) for (const [u, w, a, b] of list) for (const v of [-1, 1]) { const c = u + v * (w * 0.75 + 0.1); k.block(SHUT, f, c - w / 4 - 0.05, c + w / 4 + 0.05, a, b, 0, 0.07); } };
+  const plan = (f) => {
+    if (isHall(f)) return []; const [ox, on] = f.out, end = abs(on) > 0.9 && f.long > 10, park = ox > 0.9, court = ox < -0.9 && f.long > 8.6, drive = ox < -0.9 && !court;
+    if (end) return [-5.2, -1.9, 1.9, 5.2].flatMap((u) => [[u, 1.15, ...low], [u, 1.05, ...up]]);
+    if (park) return [[0, 1.45, ...low], [0, 1.1, ...up]];
+    if (court) return [[0, 1.5, FLOOR + 0.05, 5, { arch: true, fill: DOOR, bars: false }], [-2.6, 1.2, FLOOR + 0.05, 4.8, { arch: true, fill: WALL, bars: false }], [2.6, 1.2, FLOOR + 0.05, 4.8, { arch: true, fill: WALL, bars: false }], ...[-2.6, 0, 2.6].map((u) => [u, 1.05, ...up])];
+    return drive ? [[0, 1.6, 2.3, 5.2, { arch: true }], [0, 1.1, ...up]] : [[0, 1, ...low], [0, 0.95, ...up]];
+  };
+  t.walls(WALL, ring, FLOOR, TOP, plan); t.m.block(BASE, ring, DEEP, FLOOR, { cap: false });
+  sides(ring).forEach((f) => {
+    if (isHall(f)) return; const u = f.long / 2, list = plan(f); shutters(f, list.filter(([, , , , o]) => !o));
+    k.mould(WALL, f, -u - 0.3, u + 0.3, [[0, CORNICE - 0.45], [0.12, CORNICE - 0.3], [0.5, CORNICE - 0.15], [0.5, CORNICE], [0, CORNICE + 0.03]]); k.mould(WALL, f, -u, u, [[0, 5.75], [0.14, 5.85], [0.14, 6.1], [0, 6.12]]); k.block(WALL, f, -u, u, TOP - 0.15, TOP, -0.3, 0.1);
+    if (far) return;
+    // Lines in the plaster below, rings and garlands on the parapet.
+    for (const y of [2.1, 2.65, 3.2, 3.75, 4.3, 4.85, 5.4]) { const cuts = list.filter(([, , a, b]) => a < y && b > y).map(([v, w]) => [v - w * 1.1, v + w * 1.1]).sort((a, b) => a[0] - b[0]); let v = -u; for (const [a, b] of [...cuts, [u, u]]) { if (a > v) k.pane(SHADE, f, v, a, y - 0.03, y + 0.03, 0.01); v = max(v, b); } }
+    for (let v = -u + 0.9; v < u - 0.6; v += 0.95) k.hoop(WALL, f, [v, 10], [[0.34, 0], [0.34, 0.07], [0.22, 0.07], [0.2, 0]], 12);
+  });
+  k.lid(COPPER, ring, TOP - 0.45);
+  // The hall: a floor, a ceiling, six columns with scrolls and a ring of beams.
+  const n = far ? 24 : 48, disc = arc(X, 0, 6.05, 0, 2 * PI, n).slice(0, -1); t.m.block(BASE, disc, DEEP, FLOOR); k.lid(SHADE, arc(X, 0, 5.9, 0, 2 * PI, n).slice(0, -1), 8.95, true);
+  for (let i = 0; i < 6; i++) { const a = -1.12 + (2.24 * i) / 5, [x, y] = [X + R * cos(a), R * sin(a)]; k.square(BASE, x, y, [[0.52, FLOOR], [0.52, FLOOR + 0.4]], (a * 180) / PI); k.turned(WHITE, x, y, [[0.5, 1.95], [0.5, 2.1], [0.42, 2.2], [0.42, 4.5], [0.35, 8.3], [0.42, 8.4]], far ? 8 : 16); k.square("stone #cbbfa6", x, y, [[0.36, 8.35], [0.52, 8.7], [0.52, 8.95]], (a * 180) / PI); }
+  k.turned(WALL, X, 0, [[6.05, 8.95], [6.05, 9.5], [6.15, 9.55], [6.15, 10.1], [6.3, 10.2], [6.75, 10.55], [6.75, 10.8], [4.75, 11.35]], n);
+  k.turned(WALL, X, 0, [[4.45, 11.2], [4.45, 12.75], [4.85, 12.9], [4.85, 13.1], [3.7, 13.25]], n); k.turned(COPPER, X, 0, [[3.75, 13.2], [3.45, 13.85], [2.8, 14.45], [1.9, 14.85], [0.9, 15.05], [0.02, 15.1]], n);
+  if (!far) for (let i = 0; i < 20; i++) { const a = (i / 20) * 2 * PI, c = cos(a), d = sin(a), f = { at: (u, y, e = 0) => [X + (4.45 + e) * c - u * d, y, -((4.45 + e) * d + u * c)] }; k.hoop(WHITE, f, [0, 12.1], [[0.36, 0], [0.36, 0.1], [0.24, 0.1], [0.14, 0.05], [0.01, 0.1]], 12); }
+  k.turned("metal #dadada", X, 0, [[0.05, 15], [0.03, 18.6]], 6); k.block("paint #f4f4f2", SOUTH(0), X + 0.04, X + 1.3, 18, 18.4, 0, 0.03); k.block("paint #c8303c", SOUTH(0), X + 0.04, X + 1.3, 17.6, 18, 0, 0.03);
+  // Doors in the back of the hall, round steps to the lawn, and the stairs in the court.
+  if (!far) for (const a of [PI, PI - 0.75, PI + 0.75]) { const c = -cos(a), d = -sin(a), f = { at: (u, y, e = 0) => [X - (4.86 - e) * c - u * d, y, (4.86 - e) * d - u * c] }; k.block(a === PI ? COPPER : SHADE, f, -0.65, 0.65, FLOOR, 4.4, 0, 0.06); k.block(WHITE, f, -0.85, 0.85, 4.4, 4.65, 0, 0.12); }
+  for (let i = 0; i < 6; i++) t.m.block("stone #8d8272", [...arc(X, 0, 9.2 - i * 0.5, -1.15, 1.15, far ? 8 : 20), [X, 0]], DEEP, 0.25 * (i + 1));
+  t.m.block(BASE, box(-5.2, -2.3, -4.5, 4.6), DEEP, FLOOR); for (let i = 0; i < 8; i++) t.m.block(BASE, box(-9 + i * 0.45, -5, -2.7, 2.8), DEEP, (FLOOR / 8) * (i + 1));
+  for (const v of [-1, 1]) { t.rail(v > 0 ? [[-5.2, 4.5], [-5.2, 2.9]] : [[-5.2, -2.8], [-5.2, -4.4]], FLOOR, 1, "metal #3a3d3e"); k.turned(BASE, -5, 2.95 * v, [[0.28, FLOOR], [0.28, 2.6], [0.12, 2.75], [0.42, 3.3], [0.4, 3.4]], 8); for (const [x, w] of [[-2.55, 1.3], [-2.55, 3.8]]) k.square(BASE, x, w * v, [[0.27, FLOOR], [0.24, 5.4]]); }
+  k.block(BASE, WEST(-2.4), -4.3, 4.3, 5.3, 5.75, 0, 0.35);
+  for (const v of [-1, 1]) { const [x, y] = [X + 8.2 * cos(1.02 * v), 8.2 * sin(1.02 * v)]; t.m.block(BASE, box(x - 0.9, x + 0.9, y - 0.45, y + 0.45), DEEP, 1.1); k.turned("stone #8a8378", x - 0.3, y, [[0.36, 1.1], [0.4, 1.6], [0.3, 1.95], [0.1, 2]], 8); k.turned("stone #8a8378", x + 0.35, y, [[0.22, 1.1], [0.3, 1.8], [0.2, 2.2], [0.17, 2.6], [0.03, 2.75]], 8); if (!far) for (const w of [-1, 1]) k.slab("stone #8a8378", SOUTH(y + w * 0.3), [[x + 0.3, 1.8], [x + 0.1, 2.55], [x - 0.9, 2.75], [x - 0.5, 1.9]], -0.04, 0.04); }
+  return t.done();
+}
+
 // ---- the top of Kopa Cwila, a hill made of what was dug out for the houses and the metro.
 function hill() {
   const at = [(21.0222367 - 21.035) * 111320 * cos(deg(52.1455)), (52.1643056 - 52.1455) * 111320], m = model(at), { k } = m, on = (r, a) => [at[0] + r * cos(a), at[1] + r * sin(a)], ring = (r, c) => Array.from({ length: c }, (_, i) => on(r, (i / c) * 2 * PI));
@@ -215,6 +256,7 @@ const ALL = {
   "ursynow-ascension": { make: near(church), name: "Church of the Ascension", building: "w949228006", replaces: ["w176309090"], notes: `${MEASURED} The bell tower stands in the same model. The number of windows in the copper walls is estimated. ${COLORS}` },
   "ursynow-krasinski-palace": { make: near(krasinski), name: "Krasiński Palace", building: "w240819068", notes: `${MEASURED} Trees hide parts of the back, so its windows are estimated. Statues are simple shapes. ${COLORS}` },
   "ursynow-sluzewiec-grandstand": { make: near(grandstand), name: "Służewiec Racecourse", building: "w169247553", notes: `${MEASURED} The seats and the inside of the stand are hidden from the scan, so their heights are estimated. ${COLORS}` },
+  "ursynow-natolin-palace": { make: near(natolin), name: "Natolin Palace", building: "w96580389", notes: `${MEASURED} The paintings in the open hall are left out, and the griffins are simple shapes. ${COLORS}` },
   n1137779926: { make: hill, simple: true, name: "Kopa Cwila", building: "n1137779926", notes: "The hill itself is the map's ground, from GUGiK's laser scan. The benches at the top are placed by eye after openly licensed photos on Wikimedia Commons." },
   n38449976: { make: kazurka, simple: true, name: "Kazurka", building: "n38449976", notes: "The hill itself is the map's ground, from GUGiK's laser scan. Its worn sandy top is placed by eye after openly licensed photos on Wikimedia Commons." },
 };
