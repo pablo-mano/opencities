@@ -305,7 +305,7 @@
 "w84315671":{"name":"Centrum Dydaktyczno-Kongresowe Wydziału Lekarskiego","height":10.8,"use":"university","website":"http://www.cdk.wl.uj.edu.pl/"},
 "w85151343":{"name":"Baszta Szlachecka","height":8.5,"use":"attraction","wikidata":"Q11687514"},
 "w85151345":{"name":"Baszta Kobieca","height":5,"use":"attraction","wikidata":"Q9166786"},
-"w85151346":{"name":"Dom Katedralny","height":19.9,"wikidata":"Q9209318"},
+"w85151346":{"name":"Cathedral House","wikidata":"Q9209318"},
 "w85151348":{"name":"Senators' Tower","use":"attraction","wikidata":"Q1297252"},
 "w85151350":{"name":"Wawel Cathedral","use":"cathedral","website":"https://katedra-wawelska.pl/","wikidata":"Q638519"},
 "w85676236":{"name":"Qubus","height":31.2,"use":"hotel","website":"https://www.qubushotel.com/hotele.php?lang=1&id_h=1","wikidata":"Q111401112"},
@@ -337,7 +337,7 @@
 "w104045285":{"name":"Kościół pw. Wniebowzięcia Najświętszej Maryi Panny","use":"church"},
 "w104374956":{"name":"Klasztor Prezentek","use":"convent","website":"http://www.prezentki.opoka.net.pl/"},
 "w104374958":{"name":"Wikarówka","height":15.3,"wikidata":"Q9373936"},
-"w104374967":{"name":"Baszta Złodziejska","height":8,"wikidata":"Q9166843"},
+"w104374967":{"name":"Thieves' Tower","wikidata":"Q9166843"},
 "w104374969":{"height":17.6,"use":"apartments","wikidata":"Q9294040"},
 "w104374972":{"name":"Church of Saints Peter and Paul","use":"church","wikidata":"Q338657"},
 "w104382105":{"name":"Rogatka w Zakrzówku","use":"residential","wikidata":"Q30162145"},
@@ -2908,5 +2908,7 @@
 "w25247417":{"name":"City Wall east of St. Florian's Gate"},
 "w200499485":{"name":"Carpenters' Tower"},
 "n278057698":{"name":"Wawel Dragon"},
-"w114713971":{"name":"Czerwieński Boulevard"}
+"w114713971":{"name":"Czerwieński Boulevard"},
+"w295295939":{"name":"Wawel Administration"},
+"w295295940":{"name":"Former Wawel Seminary"}
 }
