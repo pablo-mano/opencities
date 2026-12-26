@@ -1,4 +1,0 @@
-{
-"about":"Roof planes of St. Mary's Basilica, Wawel Cathedral and Wawel Castle from GUGiK's open LoD2 models (1261_gml.zip): corners in meters east and north in EPSG:2180, minus the origin, and meters above the sea.",
-"barbican":{"middle":[50.0654949,19.9416435],"radius":15.16,"gate":136,"neck":{"facing":-108,"corners":[[-9.16,-7.43],[-12.56,-19.83],[-1.76,-23.23],[1.64,-11.73]]},"photos":["2015 Kraków, Barbakan 01.jpg","Barbacana de Cracòvia - Sud.jpg","Barbacana de Cracovia.jpg"]}
-}
