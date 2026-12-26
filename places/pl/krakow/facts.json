@@ -2883,7 +2883,7 @@
 "r11748425":{"height":20,"wikidata":"Q56338681"},
 "r12658024":{"name":"Ocean Office Park B","height":17.6,"use":"commercial"},
 "r13034623":{"name":"SSE7","height":20.5,"use":"office"},
-"r13562708":{"name":"Barbican","height":10,"use":"museum","website":"https://muzeumkrakowa.pl/oddzialy/barbakan","wikidata":"Q807309"},
+"r13562708":{"name":"Barbican","use":"museum","website":"https://muzeumkrakowa.pl/oddzialy/barbakan","wikidata":"Q807309"},
 "r14456565":{"name":"Hotel Forum","height":28,"year":"1989","architect":"Janusz Ingarden","use":"hotel","wikidata":"Q9261847"},
 "r15028663":{"name":"Hotel Studencki Żaczek","height":24.5,"use":"hotel","website":"https://zaczek.hotelestudenckie.pl/"},
 "r15543081":{"name":"DOT Office F","height":24.8,"use":"commercial;yes"},

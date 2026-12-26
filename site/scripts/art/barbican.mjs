@@ -1,87 +1,91 @@
-// The Warsaw Barbican: a brick horseshoe with a crown of battlements and four towers with pointed tile roofs.
-// The plan follows OpenStreetMap, and the heights follow the survey office's laser scan (GUGiK, 0.5 m grid). Windows and brickwork are drawn by eye from openly licensed photos.
-// In meters: x east, y up from the street inside, z south. The dry moat around it isn't on the map, so the walls only go a little below the street.
+// The Barbican in Kraków: a round brick outwork of about 1498 with seven turrets, an overhanging gallery on stone corbels, a court, and a neck that once led to St. Florian's Gate.
+// The plan, the roofs and the spots and eaves of the seven turrets are measured in GUGiK's laser surface model (NMPT). Loopholes, corbels, gates and spires are measured against it in openly licensed photos, so their heights are estimates. Colors are drawn by eye.
+// The map's ground has no moat here and lies lower than the real court, so the model stands half a meter lower than in the laser data. The wooden bridge, and a ramp drawn before the neck, meet the map's ground.
+// In meters east and north from the middle of the ring, and heights are above the sea until the end.
 //   node site/scripts/art/barbican.mjs barbican.glb
 import { writeFileSync } from "node:fs";
-import { glb, shape } from "./tools.mjs";
+import { fromGrid } from "../../../packages/opencities/src/builder/poland.mjs";
+import { gothic, ngon, sides } from "./gothic.mjs";
+import { groundAt } from "./lod2.mjs";
 
-const { hypot, cos, sin, PI, max, min, round, abs } = Math;
-const mix = (a, b, t) => a + (b - a) * t;
-const EAST = -56, NORTH = 1178.5, LOW = -1.6;
-const BRICK = "brick #bd9179", EDGE = "brick #ad7a62", TILE = "tile #b95a3a", STONE = "stone #b9a48c", DARK = "paint #2c2624", LEAD = "lead #4d5553", IRON = "metal #2f3234";
-const s = shape(), P = ([e, n], y) => [e - EAST, y, NORTH - n];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (a) => hypot(...a), go = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+const { PI, cos, sin, hypot, max, min, round, abs } = Math, args = process.argv.slice(2), AT = [567372.36, 244672.85], G = groundAt("pl/krakow")(...AT), DOWN = 0.5;
+if (args.includes("--at")) { const [lon, lat] = fromGrid(...AT); console.log(`${lat.toFixed(6)}, ${lon.toFixed(6)}`); process.exit(); }
+const BRICK = "brick #8f5846", DEEP = "brick #5f3b30", STONE = "stone #c2b79f", SAND = "ashlar #a89a78", TILE = "tile #b05433", RIDGE = "tile #9c4630", COPPER = "copper #8aa590", GOLD = "copper #8a5a3c", NIGHT = "paint #1d1a19", WOOD = "paint #4f3524", PLANK = "paint #8a6a48", IRON = "metal #2b2a29", COBBLE = "stone #a59c8c", FOOT = 207, COURT = 213.5;
+const g = gothic(), { s, xyz } = g, rad = (d) => (d * PI) / 180, polar = (r, d) => [r * cos(rad(d)), r * sin(rad(d))], side = (a, b) => sides([a, b, [(a[0] + b[0]) / 2 - (b[1] - a[1]), (a[1] + b[1]) / 2 + (b[0] - a[0])]])[0], spot = (f, u, d = 0) => { const p = f.at(u, 0, d); return [p[0], -p[2]]; };
 
-// The outer and inner face of the horseshoe, from the southeast end round the west to the northeast end.
-const OUT = [[-47.6, 1170.8], [-49.4, 1170], [-54.2, 1170.4], [-57.1, 1171.5], [-58.7, 1170.6], [-62.7, 1172.6], [-63.1, 1174.2], [-66.1, 1175.4], [-67, 1176], [-67.8, 1176.9], [-68.8, 1178.2], [-69.4, 1179.7], [-69.6, 1181.2], [-69.6, 1182.3], [-69.2, 1184.4], [-68.7, 1185.5], [-67.3, 1187.4], [-65.3, 1188.9], [-64.1, 1189.4], [-62.7, 1189.5], [-61, 1189.3], [-57.8, 1187.9], [-55.8, 1186.8], [-51.3, 1184.3], [-46.4, 1181.8], [-42.4, 1179.7], [-41.7, 1179.3]];
-const IN = [[-48.6, 1171.2], [-50.9, 1172.3], [-56.6, 1174.8], [-61.1, 1176.7], [-63.4, 1177.7], [-64.9, 1178.5], [-65.6, 1179.2], [-66.1, 1180], [-66.5, 1181], [-66.6, 1182], [-66.4, 1183.3], [-65.6, 1184.7], [-64.4, 1185.8], [-63.3, 1186.3], [-61.7, 1186.3], [-60, 1185.7], [-52.5, 1182], [-47.6, 1179.5], [-43, 1177.2]];
-const reach = (line) => { let t = 0; const at = line.map((p, i) => [(t += i ? len(sub(p, line[i - 1])) : 0), p]); return { long: t, at: (q) => { let i = 1; while (i < at.length - 1 && at[i][0] < q) i++; const [a, p] = at[i - 1], [b, r] = at[i]; return go(p, r, min(1, max(0, (q - a) / (b - a)))); } }; };
-const inner = reach(IN), outer = reach(OUT);
-/** The spot on the outer face straight across from a spot on the inner one. */
-const across = (p, d) => { let best = null; for (let q = 0; q <= outer.long; q += 0.05) { const o = outer.at(q), v = sub(o, p), l = len(v), side = abs(v[0] * d[0] + v[1] * d[1]) / l; if (l < 5.2 && side < 0.06 && (!best || l < best[1])) best = [o, l]; } return best?.[0]; };
-const N = 150, posts = [];
-for (let i = 0; i <= N; i++) { const q = (inner.long * i) / N, p = inner.at(q), a = inner.at(max(0, q - 1)), b = inner.at(min(inner.long, q + 1)), d = sub(b, a), l = len(d); posts.push({ q, p, o: across(p, [d[0] / l, d[1] / l]) ?? null, n: [-d[1] / l, d[0] / l] }); }
-for (const [i, w] of posts.entries()) if (!w.o) { const near = posts.filter((x) => x.o).sort((x, y) => abs(x.q - w.q) - abs(y.q - w.q))[0], gap = len(sub(near.o, near.p)), v = sub(near.o, near.p); w.o = [w.p[0] + (v[0] / gap) * gap, w.p[1] + (v[1] / gap) * gap]; posts[i] = w; }
+/** A wall whose openings are closed at the back by a pane of the material named in `fill`. */
+const wall = (m, f, u0, u1, y0, y1, d, holes) => g.wall(m, f, u0, u1, y0, y1, d, holes.map(({ fill, ...h }) => ({ ...h, fill: fill && ((o, e) => g.pane(fill, f, o.u0, o.u1, o.y0, o.y1, e)) })));
 
-// The bastion is the round part in the west. Its outer wall rises above the roof, and carries the battlements.
-const bastion = ({ o }) => o[0] < -56.9 && !(o[1] < 1174.6), GATE = inner.long * 0.487, HALF = 2.05;
-const arch = (q) => { const u = abs(q - GATE) / HALF; return u >= 1 ? null : 2.1 + 2.5 * Math.sqrt(max(0, 1 - u ** 1.7)); };
-const top = (w) => (bastion(w) ? 9.4 : 8.75);
-for (let i = 0; i < N; i++) {
-  const a = posts[i], b = posts[i + 1], ga = arch(a.q), gb = arch(b.q), open = ga !== null || gb !== null, ya = open ? ga ?? 0 : LOW, yb = open ? gb ?? 0 : LOW;
-  s.quad(BRICK, P(a.o, ya), P(b.o, yb), P(b.o, top(b)), P(a.o, top(a))); s.quad(BRICK, P(b.p, yb), P(a.p, ya), P(a.p, 8.05), P(b.p, 8.05));
-  if (open) { s.quad(EDGE, P(a.o, ya), P(a.p, ya), P(b.p, yb), P(b.o, yb)); s.quad(BRICK, P(a.o, LOW), P(b.o, LOW), P(b.o, 0.02), P(a.o, 0.02)); }
-  // Tiles slope down to the courtyard and stand a little over the wall.
-  const over = (w) => [w.p[0] + (w.p[0] - w.o[0]) * 0.1, w.p[1] + (w.p[1] - w.o[1]) * 0.1], back = (w) => (bastion(w) ? go(w.o, w.p, 0.17) : [w.o[0] + (w.o[0] - w.p[0]) * 0.06, w.o[1] + (w.o[1] - w.p[1]) * 0.06]);
-  s.quad(TILE, P(over(a), 7.95), P(over(b), 7.95), P(back(b), top(b) - 0.05), P(back(a), top(a) - 0.05)); s.quad(EDGE, P(over(b), 7.8), P(over(a), 7.8), P(over(a), 7.95), P(over(b), 7.95)); s.quad(EDGE, P(over(a), 7.8), P(over(b), 7.8), P(b.p, 7.7), P(a.p, 7.7));
+// The outside of the gallery, counterclockwise: the ring, a straight wall, the neck, and a straight wall back.
+const A0 = -43, A1 = 198.6, N = 56, NECK = [[-10.9, -7.1], [-13.4, -20.5], [-1.9, -23.8], [1.7, -11.5]], outer = [...Array.from({ length: N + 1 }, (_, i) => polar(16, A0 + ((A1 - A0) * i) / N)), ...NECK], M = outer.length;
+/** The same outline, moved in by `d` meters. */
+const inset = (d) => outer.map((p, i) => { const q = outer[(i + M - 1) % M], r = outer[(i + 1) % M], n = (a, b) => { const l = hypot(b[0] - a[0], b[1] - a[1]); return [(a[1] - b[1]) / l, (b[0] - a[0]) / l]; }, [a, b] = [n(q, p), n(p, r)], k = d / (1 + a[0] * b[0] + a[1] * b[1]); return [p[0] + (a[0] + b[0]) * k, p[1] + (a[1] + b[1]) * k]; });
+const edges = (ring, inside = false) => ring.map((p, i) => { const q = ring[(i + 1) % M]; return inside ? side(q, p) : side(p, q); }), round8 = (h, u, w, y0, y1, deep) => ({ u0: u - w / 2, u1: u + w / 2, y0, y1, deep, arch: true, rise: w * 0.35, fill: NIGHT, side: DEEP, ...h });
+const kind = (i) => (i < N ? "ring" : i === N ? "west" : i === N + 1 ? "neck" : i === N + 2 ? "front" : i === N + 3 ? "neck" : "south"), GATE = 136.7, SILL = 213.5, EAVE = 223.4, HANG = 220.75;
+
+// The heavy lower wall, with loopholes in two rows, and a stone course at its foot.
+const body = edges(inset(0.7)), mid = (i) => A0 + ((A1 - A0) * (i + 0.5)) / N, gated = (i) => i < N && abs(mid(i) - GATE) < 13;
+for (const [i, f] of body.entries()) {
+  const l = f.long / 2, k = kind(i), holes = []; if (k === "front") continue;
+  if (k === "ring" && !gated(i)) { if (i % 8 === 2) holes.push(round8({}, 0, 0.95, 217.5, 218.6, 0.7)); if (i % 8 === 6) holes.push(round8({}, 0, 0.95, 213.3, 214.5, 0.7)); }
+  else if (k !== "ring") { const n = max(1, round(f.long / 2.9)); for (let j = 0; j < n; j++) { const u = -l + ((j + 0.5) * f.long) / n; holes.push(round8({}, u, 0.62, 217.4, 218.4, 0.6)); if (j % 2 || n < 3) holes.push(round8({}, u, 0.6, 213.4, 214.4, 0.6)); } }
+  wall(BRICK, f, -l, l, FOOT, HANG + 0.3, 0, holes); g.pane(BRICK, f, -l, l, FOOT, 212.3, 0.42);
 }
-/** A block on a round wall: from u0 to u1 along it, y0 to y1, standing out by d. */
-const round3 = (f, m, u0, u1, y0, y1, d0, d1) => { const c = [[u0, d0], [u1, d0], [u1, d1], [u0, d1]].map(([u, d]) => f(u, d)); s.skin(m, [y0, y1].map((y) => c.map((p) => P(p, y))), { base: true }); };
-{
-  const line = posts.filter(bastion).map((w) => w.o), path = reach(line), f = (u, d) => { const p = path.at(u), a = path.at(max(0, u - 0.4)), b = path.at(min(path.long, u + 0.4)), t = sub(b, a), l = len(t); return [p[0] + (t[1] / l) * -d * sideways, p[1] - (t[0] / l) * -d * sideways]; };
-  var sideways = 1; { const c = [-62.5, 1182], p = path.at(path.long / 2), q = f(path.long / 2, 1); if (len(sub(q, c)) < len(sub(p, c))) sideways = -1; }
-  const n = round(path.long / 1.25), step = path.long / n;
-  // Small arches carry the crown, a band runs along it, and the merlons have swallowtail tops.
-  for (let i = 0; i < n * 2; i++) { const u = ((i + 0.5) * step) / 2; round3(f, EDGE, u - 0.13, u + 0.13, 8.15, 8.85, -0.1, 0.28); }
-  for (let i = 0; i < n; i++) {
-    const u = (i + 0.5) * step; round3(f, BRICK, i * step, (i + 1) * step, 8.8, 9.75, -0.35, 0.3); round3(f, BRICK, u - 0.36, u + 0.36, 9.75, 10.55, -0.3, 0.25);
-    round3(f, STONE, u - 0.42, u - 0.1, 10.5, 10.85, -0.34, 0.3); round3(f, STONE, u + 0.1, u + 0.42, 10.5, 10.85, -0.34, 0.3); round3(f, STONE, u - 0.42, u + 0.42, 10.45, 10.58, -0.34, 0.3);
-  }
-  for (const u of [0.12, 0.24, 0.36, 0.66, 0.78, 0.9]) { const v = path.long * u; round3(f, DARK, v - 0.13, v + 0.13, 3.2, 4, -0.05, 0.03); round3(f, DARK, v - 0.16, v + 0.16, 6.7, 7, -0.05, 0.03); }
-  // A stone edge round the gate.
-  const mid = posts.filter((w) => arch(w.q) !== null);
-  for (let i = 0; i + 1 < mid.length; i++) { const [a, b] = [mid[i], mid[i + 1]], out = (w, d, y) => P([w.o[0] + ((w.o[0] - w.p[0]) / len(sub(w.o, w.p))) * d, w.o[1] + ((w.o[1] - w.p[1]) / len(sub(w.o, w.p))) * d], y); s.quad(EDGE, out(a, 0.06, arch(a.q)), out(b, 0.06, arch(b.q)), out(b, 0.06, arch(b.q) + 0.4), out(a, 0.06, arch(a.q) + 0.4)); }
-}
+{ const [a, b] = [inset(0.2), inset(0.72)]; for (let i = 0; i < M; i++) { const j = (i + 1) % M; s.quad(STONE, xyz(a[i], 212.3), xyz(a[j], 212.3), xyz(b[j], 212.62), xyz(b[i], 212.62)); s.quad(STONE, xyz(a[i], 212.1), xyz(a[j], 212.1), xyz(a[j], 212.3), xyz(a[i], 212.3)); } }
 
-// Four towers: round outside, with a flat back on the courtyard's wall. [middle, radius, eaves, tip, does its flat end face the bridge to the Old Town?]
-const TOWERS = [[[-51.95, 1170.04], 2.4, 9.15, 13.6, [-47.9, 1170.9]], [[-60.33, 1172.35], 2.5, 9.0, 13.4], [[-53.64, 1185.38], 2.7, 9.0, 13.4], [[-44.48, 1180.59], 2.4, 9.2, 13.8, [-41.9, 1179]]];
-for (const [c, r, eave, tip, end] of TOWERS) {
-  // The nearest spot on the inner wall gives the flat back.
-  let foot = null; for (let q = 0; q < inner.long; q += 0.05) { const p = inner.at(q), l = len(sub(p, c)); if (!foot || l < foot[1]) foot = [p, l]; }
-  const [back, deep] = foot, v = [(c[0] - back[0]) / deep, (c[1] - back[1]) / deep], w = [v[1], -v[0]], at = (a, k, x) => [c[0] + w[0] * a + v[0] * k + w[0] * x, c[1] + w[1] * a + v[1] * k + w[1] * x];
-  const plan = (e) => [...Array.from({ length: 21 }, (_, i) => { const a = (i / 20) * PI; return at((r + e) * cos(a), (r + e) * sin(a), 0); }), at(-r - e, -deep - e * 0.7, 0), at(r + e, -deep - e * 0.7, 0)];
-  // `skin` wants points counterclockwise from above.
-  const spin = (list) => { let area = 0; list.forEach((p, i) => { const q = list[(i + 1) % list.length]; area += p[0] * q[1] - q[0] * p[1]; }); return area > 0 ? list : [...list].reverse(); };
-  const ring = (e, y) => spin(plan(e)).map((p) => P(p, y)), peak = [c[0] - v[0] * deep * 0.3, c[1] - v[1] * deep * 0.3], cone = (t, y) => spin(plan(0.42)).map((p) => P(go(p, peak, t), y));
-  s.skin(BRICK, [ring(0, LOW), ring(0, eave - 0.5)], { cap: false }); s.skin(EDGE, [ring(0.12, eave - 0.5), ring(0.2, eave)], { cap: false, base: true });
-  s.skin(TILE, [cone(0, eave - 0.05), cone(0.12, eave + 0.38), cone(0.5, mix(eave, tip, 0.47)), cone(0.93, tip - 0.35)], { base: true }); s.skin(LEAD, [cone(0.9, tip - 0.5), cone(0.93, tip - 0.1), cone(0.99, tip + 0.35)]);
-  s.bar(IRON, P(peak, tip), P(peak, tip + 2), 0.07); s.bar(IRON, P(peak, tip + 1.1), P(peak, tip + 1.3), 0.2);
-  const hole = (a, y, wide, high) => { const p = (k, d) => at((r + d) * cos(a) - sin(a) * k, (r + d) * sin(a) + cos(a) * k, 0); s.quad(DARK, ...[[wide, y], [-wide, y], [-wide, y + high], [wide, y + high]].map(([k, h]) => P(p(k, 0.04), h))); s.quad(DARK, ...[[-wide, y], [wide, y], [wide, y + high], [-wide, y + high]].map(([k, h]) => P(p(k, 0.04), h))); };
-  for (const a of [0.32, 0.5, 0.68]) hole(a * PI, eave - 2, 0.1, 0.55); for (const a of [0.38, 0.62]) hole(a * PI, 2.7, 0.14, 0.75); hole(0.5 * PI, 5, 0.12, 0.6);
-  if (!end) continue;
-  // The towers by the bridge end in a flat face with two tall niches, and rows of brick teeth where a wall was meant to go on.
-  const a = at(end[0] > c[0] === w[0] > 0 ? r : -r, -deep, 0), b = at(end[0] > c[0] === w[0] > 0 ? r : -r, r * 0.35, 0), d = [w[0] * (end[0] > c[0] === w[0] > 0 ? 1 : -1), w[1] * (end[0] > c[0] === w[0] > 0 ? 1 : -1)], put = (t, e) => { const p = go(a, b, t); return [p[0] + d[0] * e, p[1] + d[1] * e]; };
-  const slab = (m, t0, t1, y0, y1, e) => { const q = spin([put(t0, -0.3), put(t1, -0.3), put(t1, e), put(t0, e)]); s.skin(m, [y0, y1].map((y) => q.map((p) => P(p, y))), { base: true }); };
-  slab(BRICK, 0, 1, LOW, eave - 0.6, 0.15);
-  for (let y = 0.3; y < eave - 1.6; y += 0.42) { slab(EDGE, 0.02, 0.3, y, y + 0.2, 0.5); slab(EDGE, 0.72, 0.98, y, y + 0.2, 0.5); }
-  slab(EDGE, 0, 1, -0.2, 0.9, 0.55); slab(EDGE, 0.02, 0.98, 3.6, 3.85, 0.45); for (const y of [1.2, 4.6]) slab(DARK, 0.38, 0.64, y, y + 2.1, 0.17);
+// The gallery hangs over it on stone corbels, joined by little brick arches, with a row of openings.
+const out = edges(outer), corbel = (f, u, w, d, y) => { for (const [e, a, b] of [[0.32, 0, 0.5], [0.6, 0.45, 0.95], [1, 0.9, 1.4]]) g.block(STONE, f, u - w / 2, u + w / 2, y + a, y + b, -d - 0.05, -d + d * e); };
+for (const [i, f] of out.entries()) {
+  const l = f.long / 2, k = kind(i), front = k === "front"; if (gated(i)) { g.pane(BRICK, f, -l, l, HANG, EAVE, 0); continue; } const n = max(1, round(f.long / (front ? 1.95 : 1.2))), w = f.long / n, base = front ? 219.2 : HANG - 0.75;
+  wall(BRICK, f, -l, l, front ? 220.1 : HANG, EAVE + (front ? 0.2 : 0), 0, Array.from({ length: n }, (_, j) => (front ? { u0: -l + (j + 0.5) * w - 0.3, u1: -l + (j + 0.5) * w + 0.3, y0: 221.5, y1: 222.9, deep: 0.5, arch: true, rise: 0.5, fill: NIGHT, side: DEEP } : round8({}, -l + (j + 0.5) * w, 0.55, 222.2, 222.95, 0.5))));
+  for (let j = 0; j < n; j++) { const c = -l + (j + 0.5) * w, q = w / 2 - 0.19, y = front ? 220.1 : HANG, top = Array.from({ length: 7 }, (_, t) => [c - q * cos((t * PI) / 6), y - 0.62 + sin((t * PI) / 6) * (front ? 0.6 : 0.5)]); s.quad(NIGHT, f.at(-l + j * w, y - 0.02, -0.7), f.at(-l + (j + 1) * w, y - 0.02, -0.7), f.at(-l + (j + 1) * w, y - 0.02, 0), f.at(-l + j * w, y - 0.02, 0)); for (let t = 0; t < 6; t++) { const [a, b] = [top[t], top[t + 1]]; s.quad(BRICK, f.at(...a, 0), f.at(...b, 0), f.at(b[0], y, 0), f.at(a[0], y, 0)); s.quad(DEEP, f.at(...b, 0), f.at(...a, 0), f.at(...a, -0.7), f.at(...b, -0.7)); } for (const e of [-1, 1]) g.pane(BRICK, f, min(c + e * q, c + (e * w) / 2), max(c + e * q, c + (e * w) / 2), y - 0.62, y, 0); }
+  for (let j = 0; j <= n; j++) { if (j === n && k !== "front" && i !== N - 1) continue; corbel(f, max(-l + (front ? 0.95 : 0.18), min(l - (front ? 0.95 : 0.18), -l + j * w)), front ? 0.42 : 0.34, 0.72, base - 1.2); }
 }
-// Round holes under the eaves between the towers, and arrow slits lower down.
-for (const w of posts) if (!bastion(w) && round(w.q / 0.28) % 6 === 0) { const l = len(sub(w.o, w.p)), out = (e, k) => [w.o[0] + ((w.o[0] - w.p[0]) / l) * e + w.n[1] * k, w.o[1] + ((w.o[1] - w.p[1]) / l) * e - w.n[0] * k]; for (const [y, wide, high] of [[7.2, 0.14, 0.28], [3.4, 0.1, 0.7]]) { const q = [out(0.04, -wide), out(0.04, wide)]; s.quad(DARK, P(q[0], y), P(q[1], y), P(q[1], y + high), P(q[0], y + high)); s.quad(DARK, P(q[1], y), P(q[0], y), P(q[0], y + high), P(q[1], y + high)); } }
+// The tiled roof runs all the way round, with a ridge along the middle.
+{ const E = inset(-0.28), R = inset(1.35), I = inset(3.15), back = edges(inset(2.95), true); for (let i = 0; i < M; i++) { const j = (i + 1) % M; s.quad(TILE, xyz(E[i], EAVE - 0.05), xyz(E[j], EAVE - 0.05), xyz(R[j], 225.35), xyz(R[i], 225.35)); s.quad(TILE, xyz(R[i], 225.35), xyz(R[j], 225.35), xyz(I[j], 222.75), xyz(I[i], 222.75)); s.quad(RIDGE, xyz(E[i], EAVE - 0.18), xyz(E[j], EAVE - 0.18), xyz(E[j], EAVE - 0.05), xyz(E[i], EAVE - 0.05)); s.quad(DEEP, xyz(E[j], EAVE - 0.18), xyz(E[i], EAVE - 0.18), xyz(outer[i], EAVE - 0.1), xyz(outer[j], EAVE - 0.1)); s.bar(RIDGE, xyz(R[i], 225.4), xyz(R[j], 225.4), 0.24);
+    const f = back[i], l = f.long / 2, holes = i < N && i % 3 === 1 ? [round8({}, 0, 0.3, 221.2, 221.8, 0.3)] : []; if (i < N && i % 8 === 6) holes.push(round8({}, 0, 0.6, 218.5, 219.4, 0.4)); if (i === 13 || i === 44) holes.push({ u0: -0.5, u1: 0.5, y0: 218.3, y1: 220.6, deep: 0.4, arch: true, fill: WOOD, side: DEEP }); wall(BRICK, f, -l, l, COURT - 1, 222.85, 0, holes); } }
 
-if (process.argv[2] === "--at") console.log(`${(52.24 + NORTH / 111320).toFixed(6)}, ${(21.011 + EAST / (111320 * cos((52.24 * PI) / 180))).toFixed(6)}`);
-else {
-  const file = process.argv[2] ?? "barbican.glb"; writeFileSync(file, glb(s));
-  let n = 0, high = 0; for (const p of s.sets.values()) { n += p.length / 9; for (let i = 1; i < p.length; i += 3) high = max(high, p[i]); }
-  console.log(`${file}: ${round(n)} triangles, ${high.toFixed(1)} m tall`);
+// Inside, a walk with a parapet stands on corbels and arched niches around the court.
+{ const W = inset(4.45), O = inset(2.95), P = edges(W, true), top = 219; for (let i = 0; i < N; i++) {
+    const f = P[i], l = f.long / 2, d = abs(mid(i) - GATE), hi = d < 8.6 ? 220.4 : d < 13 ? 219.7 : top; s.quad(BRICK, xyz(O[i], 218.15), xyz(O[i + 1], 218.15), xyz(W[i + 1], 218.15), xyz(W[i], 218.15)); if (d < 9) { g.pane(BRICK, f, -l, l, 217.6, hi, 0.15); } else { wall(BRICK, f, -l, l, COURT - 1, 217.5, 0, i % 4 === 1 ? [{ u0: -l + 0.02, u1: l - 0.02, y0: COURT + (i % 8 === 1 ? 0.7 : 0), y1: COURT + 2.5, deep: 0.8, arch: true, rise: 0.45, fill: i % 8 === 1 ? NIGHT : WOOD, side: DEEP }] : []); g.pane(BRICK, f, -l, l, 217.4, hi, 0.4); s.quad(DEEP, f.at(l, 217.4, 0), f.at(-l, 217.4, 0), f.at(-l, 217.4, 0.4), f.at(l, 217.4, 0.4)); for (const u of [-l / 2, l / 2]) g.block(STONE, f, u - 0.14, u + 0.14, 216.75, 217.4, 0, 0.36); }
+    g.block(STONE, f, -l - 0.03, l + 0.03, hi, hi + 0.16, -0.12, 0.5); g.pane(BRICK, { ...f, at: (u, y, v = 0) => f.at(-u, y, 0.05 - v) }, -l, l, 218.1, hi, 0); }
+  // The big wooden gate on the court's side.
+  const f = side(polar(11.45, GATE + 12), polar(11.45, GATE - 12)), h = { u: 0, w: 4.2, y0: COURT, y1: COURT + 3.9, rise: 0.9 }; wall(BRICK, f, -2.45, 2.45, COURT - 1, 217.9, 0, [{ u0: -2.1, u1: 2.1, y0: COURT, y1: h.y1, rise: h.rise, deep: 0.5, arch: true, fill: WOOD, side: SAND }]); for (const e of [-1, 1]) g.quoins(SAND, f, e, COURT, COURT + 3, 0.05, [0.3, 0.2], 0.5); for (const u of [-1.05, 0, 1.05]) g.block(IRON, f, u - 0.04, u + 0.04, COURT, COURT + 3.6, -0.5, -0.42); for (const y of [0.9, 2.4]) g.block(IRON, f, -2.05, 2.05, COURT + y, COURT + y + 0.08, -0.5, -0.4); }
+
+// The court is paved, and a wooden ticket shed stands at its east side.
+{ const f = inset(3), c = [0, 0]; for (let i = 0; i < M; i++) if (i <= N) s.tri(COBBLE, xyz(c, COURT), xyz(f[i], COURT), xyz(f[(i + 1) % M], COURT)); const q = [f[N], f[N + 1], f[N + 2], f[N + 3], f[N + 4]]; for (const [a, b, d] of [[c, q[1], q[4] ?? f[0]], [q[1], q[2], q[3]], [q[1], q[3], q[4]], [c, q[4], f[0]]]) if (a && b && d) s.tri(COBBLE, xyz(a, COURT), xyz(b, COURT), xyz(d, COURT));
+  const r = [[2.9, -4.8], [8.9, -4.8], [10.1, 4.4], [3.7, 4.4]], z = [215.6, 216.7, 216.4, 215.4]; s.quad("paint #6b4334", ...r.map((p, i) => xyz(p, z[i]))); s.quad("paint #4a3024", ...r.map((p, i) => xyz(p, z[i] - 0.12)).reverse()); for (const f2 of sides(r)) s.bar("paint #5a3a2a", f2.at(-f2.long / 2, 215.5), f2.at(f2.long / 2, 215.5), 0.12); for (const p of r) g.square(WOOD, ...p, [[0.09, COURT], [0.09, 215.6]]); for (const [a, b] of [[r[0], r[3]]]) for (const y of [214, 214.5]) s.bar(WOOD, xyz(a, y), xyz(b, y), 0.08); }
+
+// The neck: a stone arch from the court, a passage between two walls under small tiled roofs, and a vaulted roof.
+{ const I = inset(2.9), O = inset(4.6), [a, b, c, d] = [N + 1, N + 2, N + 3, N + 4]; const pick = (R) => [R[a], R[b], R[c], R[d % M]].map((p) => p); const iw = pick(I), ow = pick(O);
+  for (const [p, q, x, y] of [[iw[0], iw[1], ow[0], ow[1]], [iw[2], iw[3], ow[2], ow[3]]]) { if (!q || !y) continue; const f = side(y, x), l = f.long / 2; wall(BRICK, f, -l, l, COURT - 1, 220.9, 0, [-0.55, 0.05, 0.6].map((t) => ({ u0: t * l - 0.8, u1: t * l + 0.8, y0: COURT, y1: COURT + 2.7, deep: 0.5, arch: true, fill: NIGHT, side: DEEP }))); { const r = [xyz(x, 220.8), xyz(y, 220.8), xyz(q, 222), xyz(p, 222)], turn = (y[0] - x[0]) * (q[1] - y[1]) - (y[1] - x[1]) * (q[0] - y[0]) > 0; s.quad(TILE, ...(turn ? r : r.reverse())); } }
+  // The front of the passage, seen from the court.
+  const p = I[a], q = I[d % M], f = side(q, p), l = f.long / 2; const h = { u0: -1.9, u1: 1.9, y0: COURT, y1: COURT + 4.2, deep: 0.8, arch: true, rise: 1.9, open: true, side: SAND }; wall(BRICK, f, -l, l, COURT - 0.5, 219, 0, [h, ...[-1, 1].map((e) => ({ u0: e * (l - 1.3) - 0.55, u1: e * (l - 1.3) + 0.55, y0: COURT, y1: COURT + 2.4, deep: 0.4, arch: true, fill: WOOD, side: DEEP })).filter((o) => o.u0 > 2 || o.u1 < -2)]); g.frame(SAND, f, { u: 0, w: 3.8, y0: COURT, y1: COURT + 4.2, rise: 1.9 }, 0.35, 0.1, { teeth: 0, sill: 0 }); g.block(STONE, f, -l, l, 219, 219.16, -0.4, 0.12);
+  g.slab(BRICK, f, [[-2.6, 219.1], [2.6, 219.1], [2.6, 220.6], ...Array.from({ length: 7 }, (_, i) => [2 * cos((i * PI) / 6), 220.6 + 1.1 * sin((i * PI) / 6)]), [-2.6, 220.6]], -0.8, -0.4); for (const u of [-1, 0, 1]) g.block(SAND, f, u - 0.4, u + 0.4, 219.9, 220.8, -0.4, -0.3); }
+
+// The neck's end faces St. Florian's Gate: a pointed gateway in a stepped frame, with tall niches beside it.
+{ const f = body[N + 2], l = f.long / 2, D = { u: 0, w: 3, y0: SILL, y1: SILL + 4.7, rise: 2.5 }; wall(BRICK, f, -l, l, FOOT, 220.4, 0, [{ u0: -1.5, u1: 1.5, y0: D.y0, y1: D.y1, rise: D.rise, deep: 0.9, arch: true, fill: NIGHT, side: SAND }, ...[-1, 1].flatMap((e) => [{ u0: e * 3.9 - 0.42, u1: e * 3.9 + 0.42, y0: 216.6, y1: 219, deep: 0.35, arch: true, rise: 0.25, fill: DEEP, side: DEEP }, { u0: e * 3.7 - 0.5, u1: e * 3.7 + 0.5, y0: SILL, y1: SILL + 1.6, deep: 0.4, fill: NIGHT, side: SAND }])]); g.frame(SAND, f, D, 0.3, 0.12, { teeth: 0.1, sill: 0 }); for (let u = -1.3; u < 1.4; u += 0.26) g.block(IRON, f, u - 0.025, u + 0.025, SILL, SILL + 4.7 - 2.5 * (abs(u) / 1.5) ** 1.6, -0.5, -0.45); for (let y = SILL + 0.4; y < SILL + 3; y += 0.4) g.block(IRON, f, -1.45, 1.45, y, y + 0.05, -0.5, -0.45);
+  const path = [[-2.35, SILL + 0.3], [-2.35, SILL + 5], [-1.5, SILL + 5], [-1.5, SILL + 5.9], [1.5, SILL + 5.9], [1.5, SILL + 5], [2.35, SILL + 5], [2.35, SILL + 0.3]]; for (let i = 0; i + 1 < path.length; i++) s.bar(BRICK, f.at(...path[i], 0.06), f.at(...path[i + 1], 0.06), 0.22); for (const e of [-1, 1]) g.block(SAND, f, e * l - (e > 0 ? 0.5 : 0), e * l + (e > 0 ? 0 : 0.5), 218.3, 219.4, 0, 0.12); }
+
+// The gallery's underside is lower on the neck's end, so its two ends are closed, and a walled ramp climbs to the gateway.
+{ const f = out[N + 2], l = f.long / 2; for (const e of [-1, 1]) { const q = [f.at(e * l, 219.5, 0), f.at(e * l, 219.5, -0.75), f.at(e * l, 221, -0.75), f.at(e * l, 221, 0)]; s.quad(BRICK, ...(e > 0 ? q : q.reverse())); }
+  const b = body[N + 2], y = (d) => SILL - 0.05 - (d / 9) * 1.75; s.quad(COBBLE, b.at(-2.3, y(9), 9), b.at(2.3, y(9), 9), b.at(2.3, y(0), 0), b.at(-2.3, y(0), 0)); for (const e of [-1, 1]) for (let d = 0; d < 9; d += 1.5) { g.block(SAND, b, e * 2.5 - 0.25, e * 2.5 + 0.25, FOOT, y(d + 0.75) + 0.45, d, d + 1.5); } }
+
+// The outer gate stands between two turrets: a deep arch, and in it a stone front with a pointed door.
+{ const X = 16.35, c = polar(X, GATE), t = [-sin(rad(GATE)), cos(rad(GATE))], W = 4.1, f = side([c[0] - t[0] * W, c[1] - t[1] * W], [c[0] + t[0] * W, c[1] + t[1] * W]); wall(BRICK, f, -W, W, FOOT, EAVE - 0.1, 0, [{ u0: -2.75, u1: 2.75, y0: SILL - 0.2, y1: 222.7, rise: 2.6, deep: 1.6, arch: true, side: BRICK }, ...[-1, 1].map((e) => ({ u0: e * 3.42 - 0.32, u1: e * 3.42 + 0.32, y0: 221.1, y1: 222.6, deep: 0.45, arch: true, rise: 0.15, fill: DEEP, side: DEEP }))]); g.frame(BRICK, f, { u: 0, w: 5.5, y0: SILL - 0.2, y1: 222.7, rise: 2.6 }, 0.4, 0.08, { teeth: 0, sill: 0 });
+  for (const e of [-1, 1]) { const h = e > 0 ? side(spot(f, W, 0), spot(f, W, -3)) : side(spot(f, -W, -3), spot(f, -W, 0)); g.pane(BRICK, h, -1.5, 1.5, FOOT, EAVE, 0); }
+  const D = { u: 0, w: 3.7, y0: SILL, y1: SILL + 5, rise: 2.7 }; wall(SAND, f, -2.75, 2.75, SILL - 0.2, 219.7, -0.8, [{ u0: -1.85, u1: 1.85, y0: D.y0, y1: D.y1, rise: D.rise, deep: 0.3, arch: true, fill: WOOD, side: SAND }]); g.frame(STONE, f, D, 0.35, -0.72, { teeth: 0, sill: 0 }); for (let i = 0; i < 7; i++) { const u = -2.4 + i * 0.8; g.block(STONE, f, u - 0.17, u + 0.17, 219.7, 220.25, -1.1, -0.7); } g.block(BRICK, f, -2.7, 2.7, 220.25, 220.5, -1.1, -0.7); g.pane(BRICK, f, -2.75, 2.75, 220.4, 222.7, -1.15); g.pane("paint #d9d6cf", f, -0.22, 0.22, 221.3, 221.75, -1.13);
+  for (let u = -1.55; u < 1.6; u += 0.31) g.block("paint #3d2919", f, u - 0.02, u + 0.02, SILL, SILL + 5 - 2.7 * (abs(u) / 1.85) ** 1.5 - 0.15, -1.1, -1.06); for (const [y, e] of [[1, -1], [1, 1], [2.9, -1], [2.9, 1]]) { g.block(IRON, f, min(e * 0.3, e * 1.75), max(e * 0.3, e * 1.75), SILL + y, SILL + y + 0.1, -1.1, -1.03); g.hoop(IRON, f, [e * 0.7, SILL + y + 0.05], [[0.3, -1.03], [0.22, -1.03]], 8); }
+  s.quad(TILE, f.at(-W - 0.25, EAVE - 0.15, 0.35), f.at(W + 0.25, EAVE - 0.15, 0.35), f.at(W - 0.4, 225.35, -1.75), f.at(-W + 0.4, 225.35, -1.75)); s.quad(RIDGE, f.at(-W - 0.25, EAVE - 0.3, 0.35), f.at(W + 0.25, EAVE - 0.3, 0.35), f.at(W + 0.25, EAVE - 0.15, 0.35), f.at(-W - 0.25, EAVE - 0.15, 0.35)); for (const e of [-1, 1]) { const q = [f.at(e * (W + 0.25), EAVE - 0.15, 0.35), f.at(e * (W + 0.25), EAVE - 0.15, -1.75), f.at(e * (W - 0.4), 225.35, -1.75)]; s.tri(TILE, ...(e > 0 ? q : [q[0], q[2], q[1]])); }
+  // A wooden bridge leads to the door and slopes down to the map's ground.
+  const far = G + DOWN + 0.9, y = (d) => SILL - 0.05 + (far - SILL) * (d / 9); for (let d = 0; d < 9; d += 0.3) s.quad(PLANK, f.at(-1.9, y(d), d + 0.28), f.at(1.9, y(d), d + 0.28), f.at(1.9, y(d), d), f.at(-1.9, y(d), d)); for (const e of [-1, 1]) { for (const h of [0.5, 0.85, 1.15]) s.bar(PLANK, f.at(e * 1.9, y(0) + h, 0.1), f.at(e * 1.9, y(9) + h, 9), 0.12); s.bar(WOOD, f.at(e * 1.9, y(0) - 0.15, 0), f.at(e * 1.9, y(9) - 0.15, 9), 0.3); for (let d = 0.2; d <= 9; d += 2.2) { const p = spot(f, e * 1.9, d); g.square(PLANK, ...p, [[0.09, FOOT + 3], [0.09, y(d) + 1.2]]); } } }
+
+// Seven turrets with copper spires, balls and flags. They stand where the laser found them.
+for (const [i, a] of [-34.5, 3.7, 43.6, 81.1, 119.7, 154.1, 190].entries()) {
+  const c = polar(14.8, a); g.lathe(BRICK, c, 12, [[1.18, 223], [1.18, 227.5]], a, false); g.lathe(BRICK, c, 12, [[1.18, 227.2], [1.28, 227.35], [1.28, 227.6]], a, false); for (const [j, f] of sides(ngon(c, 1.18, 8, a + 22.5)).entries()) if (j % 2 === i % 2) { g.block(STONE, f, -0.13, 0.13, 226.05, 226.15, -0.05, 0.02); g.pane(NIGHT, f, -0.12, 0.12, 226.15, 226.7, 0.06); g.block(DEEP, f, -0.14, 0.14, 226.7, 226.78, -0.1, 0.07); }
+  s.skin(COPPER, [[1.58, 227.5], [1.55, 227.6], [1.15, 228.05], [0.88, 228.7], [0.72, 229.6], [0.4, 231.4], [0.13, 232.8]].map(([r, h]) => ngon(c, r, 8, a).map((p) => xyz(p, h)))); s.skin("paint #4a3a30", [[1.18, 227.45], [1.58, 227.5]].map(([r, h]) => ngon(c, r, 8, a).map((p) => xyz(p, h)))); for (const p of ngon(c, 0.9, 8, a)) s.bar("copper #6f8a78", xyz(p, 228.66), xyz([c[0] + (p[0] - c[0]) * 0.17, c[1] + (p[1] - c[1]) * 0.17], 232.7), 0.05);
+  g.turned(COPPER, ...c, [[0.13, 232.7], [0.2, 233], [0.08, 233.2]], 6); g.turned(GOLD, ...c, [[0.05, 233.15], [0.24, 233.4], [0.24, 233.55], [0.05, 233.8]], 8); g.turned(IRON, ...c, [[0.035, 233.7], [0.02, 235.1]], 4); { const F = { at: (u, y, d = 0) => xyz([c[0] + u * 0.9 + d, c[1] + u * 0.4 - d], y) }; for (const m of [0.015, -0.015]) g.slab(IRON, F, [[0, 234.6], [0.75, 234.68], [0.5, 234.82], [0.75, 234.98], [0, 235]], min(0, m), max(0, m)); }
 }
+g.lower(G + DOWN); g.place(0, 0, 0);
+let n = 0, high = 0, bad = 0; for (const p of s.sets.values()) { n += p.length / 9; for (let i = 0; i < p.length; i++) { if (!Number.isFinite(p[i])) bad++; if (i % 3 === 1) high = max(high, p[i]); } }
+writeFileSync(args.find((a) => !a.startsWith("--")) ?? "barbican.glb", g.save()); console.log(`${n} triangles, ${high.toFixed(1)} m above the ground (${G.toFixed(1)} m)${bad ? `, ${bad} bad numbers` : ""}`);
