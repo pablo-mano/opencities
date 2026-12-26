@@ -3,6 +3,9 @@ import type { Ground, Hills } from "./hills.ts";
 /** A square below the street, or open stairs down to a passage. `edge` is where the ground is cut open, as [east, south] in local meters. `floor` is what lies inside, as flat pieces with the height of each corner. */
 export type Pit = { edge: [x: number, z: number][]; floor: [x: number, z: number, up: number][][] };
 
+/** The side of a square that floors are looked up by, in meters. */
+const SQUARE = 8;
+
 /** How many corners the edges may have in all, so a phone can draw them. */
 export const EDGES = 96;
 
@@ -33,9 +36,17 @@ export function nearPit(pits: Pit[], room = 2) {
 
 /** The ground with the pits in it, so people walk on their floors and down their stairs. */
 export function sunk(ground: Ground, pits: Pit[]): Ground {
-  const all = pits.map((pit) => ({ edge: pit.edge, near: nearPit([pit], 0), floor: pit.floor.map((ring) => ({ ring, level: levelOf(ring) })) }));
+  const all = pits.map((pit) => {
+    const floor = pit.floor.map((ring) => ({ ring, level: levelOf(ring) })), squares = new Map<number, typeof floor>();
+    // Each piece is listed in every square it touches, in its own order, so a floor of many pieces is as quick as a small one.
+    for (const f of floor) {
+      const [a, b, c, d] = spanOf(f.ring).map((v, i) => Math.floor((v + (i < 2 ? -0.01 : 0.01)) / SQUARE));
+      for (let i = a; i <= c; i++) for (let j = b; j <= d; j++) { const key = i * 1e5 + j, own = squares.get(key); if (own) own.push(f); else squares.set(key, [f]); }
+    }
+    return { edge: pit.edge, near: nearPit([pit], 0), first: floor[0], at: (x: number, z: number) => squares.get(Math.floor(x / SQUARE) * 1e5 + Math.floor(z / SQUARE)) };
+  });
   return (x, z) => {
-    for (const p of all) if (p.near(x, z) && holds(p.edge, x, z)) return (p.floor.find((f) => holds(f.ring, x, z)) ?? p.floor[0]).level(x, z);
+    for (const p of all) if (p.near(x, z) && holds(p.edge, x, z)) return (p.at(x, z)?.find((f) => holds(f.ring, x, z)) ?? p.first).level(x, z);
     return ground(x, z);
   };
 }

@@ -15,6 +15,15 @@ test("the ground is the floor inside a pit, and the street around it", () => {
   assert.ok(Math.abs(ground(25, 10) - 38.15) < 1e-9);
   assert.equal(ground(-5, 10), street(-5));
 });
+test("a floor of many pieces has the height of the first piece at each spot", () => {
+  const at = (x, z) => 30 + x * 0.1 + z * 0.05, corner = (x, z) => [x, z, at(x, z)], floor = [];
+  for (let x = -30; x < 30; x += 3) for (let z = -30; z < 30; z += 3) floor.push([corner(x, z), corner(x + 3, z), corner(x + 3, z + 3)], [corner(x, z), corner(x + 3, z + 3), corner(x, z + 3)]);
+  // The last piece covers everything, but each spot already has one.
+  floor.push([[-30, -30, 99], [30, -30, 99], [30, 30, 99], [-30, 30, 99]]);
+  const under = sunk(street, [{ edge: [[-30, -30], [30, -30], [30, 30], [-30, 30]], floor }]);
+  for (let x = -29.5; x < 30; x += 1.7) for (let z = -29.3; z < 30; z += 1.9) assert.ok(Math.abs(under(x, z) - at(x, z)) < 1e-9, `at ${x}, ${z}`);
+  assert.equal(under(31, 0), street(31));
+});
 test("someone in a pit stops at its wall, and leaves by the ramp", () => {
   const stopped = walk({ x: 10, y: 36, z: 10 }, -0.25, 0, 100);
   assert.equal(stopped.y, 36);
