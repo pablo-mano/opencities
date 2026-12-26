@@ -41,8 +41,8 @@ for (const t of pieces) {
   const n = up(t); if (steep(n) && walled(t)) { const c = [0, 1].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3), m = nearest(WALLS[0], ...c).d < 1.3 ? LIME : BRICK; face(m, [n[0], 0.01, n[2]], ...t.map((p) => P(p, p[2] + LIFT))); continue; }
   const lawn = between(t, SHORE, 999), shore = between(t, WATER - 0.35, SHORE), own = t.map((p) => unit(soft.get(id(p)) ?? up(t))), d = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1]);
   const smooth = ([x, y]) => { const u = ((x - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (y - t[0][1])) / d, v = ((t[1][0] - t[0][0]) * (y - t[0][1]) - (x - t[0][0]) * (t[1][1] - t[0][1])) / d; return unit([0, 1, 2].map((k) => own[0][k] * (1 - u - v) + own[1][k] * u + own[2][k] * v)); };
-  for (let i = 1; i + 1 < lawn.length; i++) { const c = [lawn[0], lawn[i], lawn[i + 1]], turn = (c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[2][0] - c[0][0]) * (c[1][1] - c[0][1]); if (abs(turn) < 1e-6) continue; if (turn < 0) c.reverse(); // Each piece reaches a little under the next, so packing the model opens no cracks.
-    const m = [0, 1, 2].map((k) => (c[0][k] + c[1][k] + c[2][k]) / 3), wide = c.map((p) => { const l = hypot(p[0] - m[0], p[1] - m[1]) || 1; return p.map((v, k) => v + ((v - m[k]) / l) * 0.12); });
+  for (let i = 1; i + 1 < lawn.length; i++) { const c = [lawn[0], lawn[i], lawn[i + 1]], turn = (c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[2][0] - c[0][0]) * (c[1][1] - c[0][1]); if (abs(turn) < 1e-6) continue; if (turn < 0) c.reverse(); // Each piece reaches a little under the next, so packing the model opens no cracks. A steep sliver may not grow up into a spike.
+    const m = [0, 1, 2].map((k) => (c[0][k] + c[1][k] + c[2][k]) / 3), wide = c.map((p) => { const l = hypot(p[0] - m[0], p[1] - m[1]) || 1; return p.map((v, k) => v + max(-0.25, min(0.25, ((v - m[k]) / l) * 0.12))); });
     s.tri(GRASS, ...wide.map((p) => P(p, p[2] + LIFT))); for (const p of c) normals.get(GRASS).push(...smooth(p)); }
   if (shore.length) face(EDGE, [0, 1, 0], ...shore.map((p) => P(p, p[2] + LIFT - 0.02)));
 }
