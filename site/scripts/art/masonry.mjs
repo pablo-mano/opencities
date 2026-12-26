@@ -24,6 +24,13 @@ export function sides(plan) {
   });
 }
 
+/** A spot on an arch from its left foot (t = 0) to its right one (t = 1), `r` half as wide and `rise` high. Above a half circle it is pointed, like a Gothic window. */
+export function bow(r, rise, t) {
+  if (rise <= r * 1.001) { const a = PI - t * PI; return [r * cos(a), rise * sin(a)]; }
+  const R = (r * r + rise * rise) / (2 * r), far = Math.asin(rise / R), side = t <= 0.5 ? -1 : 1, a = far * (t <= 0.5 ? t * 2 : 2 - t * 2);
+  return [side * (r - R + R * cos(a)), R * sin(a)];
+}
+
 export function masonry() {
   const s = shape(), pictures = [];
   const k = {
@@ -38,7 +45,7 @@ export function masonry() {
       s.quad(m, f.at(u0, y1, d1), f.at(u1, y1, d1), f.at(u1, y1, d0), f.at(u0, y1, d0));
       s.quad(m, f.at(u0, y0, d0), f.at(u1, y0, d0), f.at(u1, y0, d1), f.at(u0, y0, d1));
     },
-    /** A wall with openings: { u0, u1, y0, y1, deep, arch, fill(hole, depth) }. */
+    /** A wall with openings: { u0, u1, y0, y1, deep, arch, rise, fill(hole, depth) }. An arch that rises more than half its width is pointed. */
     wall(m, f, u0, u1, y0, y1, d, holes = []) {
       holes = holes.filter((h) => h.u0 >= u0 - 1e-6 && h.u1 <= u1 + 1e-6 && h.y0 >= y0 - 1e-6 && h.y1 <= y1 + 1e-6);
       const cuts = (a, b, list) => [...new Set([a, b, ...list].map((v) => Math.round(v * 1000) / 1000))].sort((p, q) => p - q), ys = cuts(y0, y1, holes.flatMap((h) => [h.y0, h.y1]));
@@ -50,12 +57,12 @@ export function masonry() {
         if (u1 > u + 1e-3) k.pane(m, f, u, u1, ys[j], ys[j + 1], d);
       }
       for (const h of holes) {
-        const e = d - h.deep, r = (h.u1 - h.u0) / 2, c = (h.u0 + h.u1) / 2, top = h.arch ? h.y1 - r : h.y1, side = h.side ?? m;
+        const e = d - h.deep, r = (h.u1 - h.u0) / 2, c = (h.u0 + h.u1) / 2, rise = h.rise ?? r, top = h.arch ? h.y1 - rise : h.y1, side = h.side ?? m;
         s.quad(side, f.at(h.u0, h.y0, d), f.at(h.u0, h.y0, e), f.at(h.u0, top, e), f.at(h.u0, top, d));
         s.quad(side, f.at(h.u1, h.y0, e), f.at(h.u1, h.y0, d), f.at(h.u1, top, d), f.at(h.u1, top, e));
         s.quad(side, f.at(h.u0, h.y0, d), f.at(h.u1, h.y0, d), f.at(h.u1, h.y0, e), f.at(h.u0, h.y0, e));
         if (h.arch) for (let i = 0; i < 10; i++) {
-          const p = [i, i + 1].map((q) => { const a = PI - (q / 10) * PI; return [c + r * cos(a), top + r * sin(a)]; });
+          const p = [i, i + 1].map((q) => { const [u, y] = bow(r, rise, q / 10); return [c + u, top + y]; });
           s.quad(m, f.at(...p[0], d), f.at(...p[1], d), f.at(p[1][0], h.y1, d), f.at(p[0][0], h.y1, d));
           s.quad(side, f.at(...p[0], e), f.at(...p[1], e), f.at(...p[1], d), f.at(...p[0], d));
         } else s.quad(side, f.at(h.u0, top, e), f.at(h.u1, top, e), f.at(h.u1, top, d), f.at(h.u0, top, d));

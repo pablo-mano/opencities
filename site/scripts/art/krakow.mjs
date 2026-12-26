@@ -1,7 +1,7 @@
-// Shapes four landmarks of Kraków, and its tall chimneys and cooling towers, from flat pieces, and writes them to places/pl/krakow/buildings/.
+// Shapes landmarks of Kraków, and its tall chimneys and cooling towers, from flat pieces, and writes them to places/pl/krakow/buildings/.
 // Roof planes come from GUGiK's open LoD2 models, tower heights from its open surface model (NMPT, 0.5 m), and plans from OpenStreetMap.
 // Windows, colors and the stages of the helmets are drawn by eye from the openly licensed photos listed in each file.
-//   node site/scripts/art/krakow.mjs [mary cathedral barbican castle chimneys]
+//   node site/scripts/art/krakow.mjs [cathedral barbican castle chimneys]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
 import { fromGrid, toGrid } from "../../../packages/opencities/src/builder/poland.mjs";
@@ -57,38 +57,6 @@ const middle = (r) => [0, 1].map((k) => r.reduce((s, c) => s + c[k], 0) / r.leng
 /** The corners of a square, counterclockwise from the southwest. */
 const square = ([x, y], half, turn) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const a = (turn * PI) / 180; return [x + half * (i * cos(a) - j * sin(a)), y + half * (i * sin(a) + j * cos(a))]; });
 const ROUND = { roof: "pointed" }, SHAPES = {};
-
-SHAPES.mary = () => {
-  const BRICK = "#a3573f", STONE = "#d6cab4", SLATE = "#4c4a4b", LEAD = "#5a5853", GOLD = "#c9a24a", COPPER = "#6f9c84", id = "w26195267", foot = footOf(id), s = sheet(data.mary.origin, foot), T = -2, north = [88.1, 52], south = [88.2, 36.2];
-  for (const r of data.mary.roofs) { const m = middle(r); if (near(r, north, 7.2) || near(r, south, 7.2)) continue; s.plane(r, 0, BRICK, m[0] < 82.5 ? COPPER : SLATE); }
-  /** One brick tower with rows of windows, each between two blind niches, and stone ledges. */
-  const shaft = (c, half, top, rows) => {
-    const q = square(c, half, T); s.add(q, 0, top, { wall: BRICK, roofColor: LEAD });
-    for (const z of rows) { s.add(square(c, half + 0.14, T), z - 0.9, z - 0.6, { wall: STONE, roofColor: STONE }); for (const k of [3, 0, 1, 2]) { const [a, b] = [q[k], q[(k + 1) % 4]], l = half * 2, w = 1.05; for (const u of [0.24, 0.76]) { const o = { roof: "gable", roofHeight: 0.8, ridge: "short", wall: STONE, roofColor: STONE }; s.on(a, b, u * l - w / 2, u * l + w / 2, z + 0.5, z + 4, 0.08, o); } s.on(a, b, l / 2 - 0.9, l / 2 + 0.9, z, z + 4.6, 0.09, { roof: "gable", roofHeight: 1.3, ridge: "short", wall: STONE, roofColor: STONE }); s.on(a, b, l / 2 - 0.6, l / 2 + 0.6, z + 0.3, z + 4.3, 0.17, { roof: "gable", roofHeight: 1.1, ridge: "short", wall: "#343a42", roofColor: "#343a42" }); } }
-  };
-  // The laser missed the thin tip of the great spire, so its height is the one the city gives.
-  const Z = data.mary.street, tip = foot + 81;
-  // The taller tower turns from a square into an octagon, and carries a gallery with a ring of small spires around the great one.
-  shaft(north, 5, Z + 46, [16, 22.3, 28.6, 34.9, 41].map((h) => Z + h));
-  s.stage(north, 5.35, 8, 22.5 + T, Z + 46, Z + 55.5, { wall: BRICK, roofColor: LEAD });
-  for (let i = 0; i < 8; i++) { const a = ((i * 45 + T) * PI) / 180, c = [north[0] + 4.95 * cos(a), north[1] + 4.95 * sin(a)], t = [-sin(a) * 0.55, cos(a) * 0.55]; for (const [w, y0, y1, d, m] of [[1.55, 46.8, 54.8, 0.1, STONE], [1, 47.4, 50.2, 0.2, "#343a42"], [1, 51, 54.2, 0.2, "#343a42"]]) { const p = (u, v) => [c[0] + t[0] * u * w + cos(a) * v, c[1] + t[1] * u * w + sin(a) * v]; s.add([p(-0.9, -0.3), p(-0.9, d), p(0.9, d), p(0.9, -0.3)], Z + y0, Z + y1, { wall: m, roofColor: m }); } }
-  s.stage(north, 5.9, 8, 22.5 + T, Z + 55.5, Z + 56.6, { wall: LEAD, roofColor: LEAD }); s.stage(north, 5.5, 8, 22.5 + T, Z + 56.6, Z + 58.6, { wall: SLATE, roofColor: SLATE }); s.stage(north, 6, 8, 22.5 + T, Z + 58.6, Z + 59.4, { wall: LEAD, roofColor: LEAD });
-  for (let i = 0; i < 8; i++) { const a = ((i * 45 + 22.5 + T) * PI) / 180, c = [north[0] + 4.7 * cos(a), north[1] + 4.7 * sin(a)]; s.stage(c, 0.85, 6, 0, Z + 59.4, Z + 61.2, { wall: LEAD, roofColor: LEAD }); s.stage(c, 0.95, 6, 0, Z + 61.2, Z + 66.4, { ...ROUND, roofHeight: 5.2, wall: SLATE, roofColor: SLATE }); }
-  // A cone cut off under the golden crown, drawn as rings.
-  for (let i = 0; i < 7; i++) { const t = i / 7; s.stage(north, 3.5 - 2.5 * t ** 0.8, 8, 22.5 + T, Z + 59.4 + 12.6 * t, Z + 59.4 + (12.6 * (i + 1)) / 7, { wall: "#6a665d", roofColor: "#6a665d" }); }
-  s.stage(north, 1.35, 12, 0, Z + 71.6, Z + 73, { wall: GOLD, roofColor: GOLD }); s.stage(north, 0.55, 8, 0, Z + 73, tip, { ...ROUND, roofHeight: tip - Z - 73, wall: "#6a665d", roofColor: "#6a665d" }); s.stage(north, 0.5, 8, 0, Z + 77.6, Z + 78.5, { roof: "dome", roofHeight: 0.5, wall: GOLD, roofColor: GOLD });
-  // The bell tower has a low helmet with a lantern and four small domes at its corners.
-  shaft(south, 5, Z + 49, [16, 22.3, 28.6, 34.9, 41.8].map((h) => Z + h));
-  s.add(square(south, 5.25, T), Z + 49, Z + 49.8, { wall: STONE, roofColor: LEAD });
-  for (const c of square(south, 4, T)) { s.stage(c, 1.25, 8, 0, Z + 49.8, Z + 51.4, { wall: SLATE, roofColor: SLATE }); s.stage(c, 1.45, 8, 0, Z + 51.4, Z + 53, { roof: "dome", roofHeight: 1.6, wall: SLATE, roofColor: SLATE }); s.stage(c, 0.22, 6, 0, Z + 53, Z + 55.6, { ...ROUND, roofHeight: 2.6, wall: GOLD, roofColor: GOLD }); }
-  s.stage(south, 3.7, 8, 22.5 + T, Z + 49.8, Z + 52.6, { wall: SLATE, roofColor: SLATE }); s.stage(south, 4.1, 12, 0, Z + 52.6, Z + 56, { roof: "dome", roofHeight: 3.4, wall: LEAD, roofColor: LEAD });
-  s.stage(south, 1.7, 8, 0, Z + 55.4, Z + 59.6, { wall: SLATE, roofColor: SLATE }); s.stage(south, 2.05, 12, 0, Z + 59.6, Z + 61.8, { roof: "dome", roofHeight: 2, wall: LEAD, roofColor: LEAD }); s.stage(south, 0.32, 8, 0, Z + 61.6, data.mary.tops[1], { ...ROUND, roofHeight: 3, wall: GOLD, roofColor: GOLD });
-  // The front between the towers: the great window over the porch.
-  s.on([83.6, 47], [83.6, 41.2], 1, 4.8, Z + 12.5, Z + 25, 0.15, { roof: "gable", roofHeight: 3, ridge: "short", wall: STONE, roofColor: STONE }); s.on([83.6, 47], [83.6, 41.2], 1.4, 4.4, Z + 13, Z + 24.4, 0.25, { roof: "gable", roofHeight: 2.6, ridge: "short", wall: "#39414a", roofColor: "#39414a" });
-  // Tall windows along the choir, on both sides.
-  s.lancets([127.5, 35.2], [156, 34.2], 5, 2, Z + 9, Z + 22); s.lancets([156.5, 49.1], [131, 50.1], 5, 2, Z + 14, Z + 23); s.lancets([95, 36.2], [126, 35.4], 5, 1.8, Z + 17.5, Z + 23.5); s.lancets([128, 50.2], [95, 51.2], 5, 1.8, Z + 17.5, Z + 23.5);
-  s.save(id, "St. Mary's Basilica", 81, ["2017-05-31 Bazylika Mariacka 2.jpg", "2018-07-04 Saint Mary Basilica on Old Town Market Square in Kraków.jpg"], "Roofs follow the survey office's LoD2 model, and the lower tower's top its laser grid. The city gives 81 m for the taller tower; the laser found 79.4 m above the street, as it can miss a thin tip. The stages of both helmets, the windows and the colors are estimated from photos. The porch is a plain block.", { source: "https://krakow.pl/turystyka/1699,artykul,wieza-mariacka.html" });
-};
 
 SHAPES.cathedral = () => {
   const BRICK = "#a05a45", STONE = "#d9d2c3", LEAD = "#59635f", DARK = "#3f4345", COPPER = "#7fb09a", GOLD = "#cfa442", id = "w85151350", foot = footOf(id), o = data.cathedral.origin, s = sheet(o, foot), T = 14;
