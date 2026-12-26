@@ -57,8 +57,10 @@ function land(m, far) {
     },
     lamp([x, n], high = 4.2) { const y = m.low(x, n); s.bar(IRON, [x, y - 0.2, -n], [x, y + high, -n], far ? 0.2 : 0.11); k.turned("lamp #ffe9b8", x, n, [[0.12, y + high], [0.24, y + high + 0.2], [0.2, y + high + 0.45], [0.02, y + high + 0.6]], 7); },
     urn([x, n], high = 1.2, name = STONE, y = m.low(x, n)) { const q = high / 1.2; k.square(name, x, n, [[0.3 * q, y - 0.1], [0.3 * q, y + 0.12 * q]]); k.turned(name, x, n, [[0.2, 0.12], [0.1, 0.3], [0.13, 0.45], [0.42, 0.75], [0.5, 1.05], [0.56, 1.15], [0.45, 1.16]].map(([r, h]) => [r * q, y + h * q]), 12); },
+    flagpole([x, n], high) { const y = m.low(x, n); s.bar(RAIL, [x, y - 0.2, -n], [x, y + high, -n], far ? 0.18 : 0.1); },
+    /** A flag in plain colors, such as the racecourse's. Never a country's flag: those poles stay bare. */
     flag([x, n], high, colors, wide = 1.5) {
-      const y = m.low(x, n), h = (wide * 0.62) / colors.length, q = (u) => [x + 0.05 + wide * u, -n - 0.3 * u - 0.1 * sin(u * 7)]; s.bar(RAIL, [x, y - 0.2, -n], [x, y + high, -n], far ? 0.18 : 0.1);
+      const y = m.low(x, n), h = (wide * 0.62) / colors.length, q = (u) => [x + 0.05 + wide * u, -n - 0.3 * u - 0.1 * sin(u * 7)]; t.flagpole([x, n], high);
       colors.forEach((c, i) => { const b = y + high - 0.15 - h * i, a = b - h; for (let j = 0; j < 4; j++) { const [p, o] = [q(j / 4), q((j + 1) / 4)], f = (v, e) => [v[0], e, v[1]], g = (v, e) => [v[0], e, v[1] - 0.03]; s.quad(c, f(p, a), f(o, a), f(o, b), f(p, b)); s.quad(c, g(o, a), g(p, a), g(p, b), g(o, b)); } });
     },
     /** A round limb through [x, up, north, thickness] points, for animals. `at` turns a point of the animal into a spot on the map. */
@@ -255,8 +257,8 @@ export function around({ model, builder, DATA, SEA, DEEP, GLASS, WHITE, faces: {
     const north = P(735, 745, 650, 738, 560, 768, 430, 815, 305, 865, 190, 915, 100, 905), west = P(60, 885, 150, 935, 215, 965, 330, 1030, 430, 1015, 478, 985), south = P(745, 800, 690, 862, 600, 912, 475, 990), down = P(478, 985, 485, 1060, 487, 1190);
     for (const [line, w] of [[north, 5], [west, 6], [south, 5.4], [down, 4.4]]) { t.path(CLINKER, line, w, 0.12); for (const v of [-1, 1]) t.path("ground #8d5a4e", beside(line, (v * w) / 2), 0.35, 0.2); }
     t.lay(CLINKER, NATOLIN(640, 722, 712, 698, 735, 740, 772, 800, 760, 845, 690, 878, 655, 800, 640, 765), 0.28); t.path("ground #b8ab9a", P(487, 1192, 560, 1180, 650, 1148), 3, 0.14);
-    // The oval lawn is mown in stripes, and two tall flagpoles stand on it.
-    const lawn = curve(NATOLIN(240, 935, 330, 885, 440, 845, 560, 800, 640, 782, 655, 812, 590, 870, 480, 950, 390, 995, 310, 985), true, 3); t.lay("ground #6a8a45", lawn, 0.1); t.flag(NATOLIN(440, 850)[0], 13, ["paint #f4f4f2", "paint #c8303c"], 2.2); t.flag(NATOLIN(466, 900)[0], 13, ["paint #2b4a9b"], 2.2);
+    // The oval lawn is mown in stripes, and two tall flagpoles stand on it, without flags.
+    const lawn = curve(NATOLIN(240, 935, 330, 885, 440, 845, 560, 800, 640, 782, 655, 812, 590, 870, 480, 950, 390, 995, 310, 985), true, 3); t.lay("ground #6a8a45", lawn, 0.1); for (const p of NATOLIN(440, 850, 466, 900)) t.flagpole(p, 13);
     if (!far) { for (const line of [beside(north, 2.9), beside(south, -2.9)]) { const l = line.filter(([x]) => x < 2606); t.posts("wood #4a3b2e", l, 4, 0.1, 0.75); t.wall("paint #d9d5c8", l, 0.03, 0.62, 0.65); } }
     // Gravel paths and small lawns on the garden side, ending at a terrace wall.
     t.lay(GRAVEL, NATOLIN(812, 600, 835, 575, 900, 568, 942, 528, 1003, 662, 965, 692, 925, 695, 932, 782, 900, 785, 855, 735, 868, 690, 855, 645), 0.12);

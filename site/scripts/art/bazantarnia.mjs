@@ -58,11 +58,10 @@ function yard(far) {
 }
 const EAST = (x) => ({ at: (u, y, d = 0) => [x + d, y, -u] }), WEST = (x) => ({ at: (u, y, d = 0) => [x - d, y, u] }), NORTH = (n) => ({ at: (u, y, d = 0) => [-u, y, -n - d] }), SOUTH = (n) => ({ at: (u, y, d = 0) => [u, y, d - n] });
 const kept = new Map(), once = (id, f) => { if (!kept.has(id)) kept.set(id, f()); return kept.get(id); };
-/** Christ with open hands, or a friar who holds up a cross. 1.8 m tall. He looks along x. */
-const saint = (kind) => once(kind, () => mesh((x, y, z) => {
+/** Christ with open hands. 1.8 m tall. He looks along x. */
+const christ = () => once("christ", () => mesh((x, y, z) => {
   let d = egg(x, y - 0.35, z, 0.27, 0.75, 0.31); d = join(d, egg(x, y - 1.12, z, 0.19, 0.38, 0.26), 0.12); d = join(d, egg(x + 0.02, y - 1.65, z, 0.115, 0.15, 0.1), 0.05); d = join(d, egg(x - 0.05, y - 1.55, z, 0.1, 0.2, 0.13), 0.05);
-  if (kind === "christ") for (const w of [-1, 1]) { d = join(d, rod(x, y, z, [0, 1.36, 0.22 * w], [0.1, 1.05, 0.38 * w], 0.1, 0.09), 0.06); d = join(d, rod(x, y, z, [0.1, 1.05, 0.38 * w], [0.34, 0.92, 0.44 * w], 0.08, 0.045), 0.05); }
-  else { d = join(d, rod(x, y, z, [0, 1.38, -0.2], [0.24, 1.6, -0.36], 0.1, 0.08), 0.06); d = join(d, rod(x, y, z, [0.24, 1.6, -0.36], [0.3, 1.98, -0.4], 0.075, 0.045), 0.05); d = join(d, rod(x, y, z, [0, 1.34, 0.22], [0.24, 1.12, 0.06], 0.1, 0.06), 0.06); d = join(d, rod(x, y, z, [0.3, 1.95, -0.4], [0.3, 2.4, -0.4], 0.028, 0.028), 0.01); d = join(d, rod(x, y, z, [0.3, 2.24, -0.53], [0.3, 2.24, -0.27], 0.028, 0.028), 0.01); }
+  for (const w of [-1, 1]) { d = join(d, rod(x, y, z, [0, 1.36, 0.22 * w], [0.1, 1.05, 0.38 * w], 0.1, 0.09), 0.06); d = join(d, rod(x, y, z, [0.1, 1.05, 0.38 * w], [0.34, 0.92, 0.44 * w], 0.08, 0.045), 0.05); }
   return max(d, -y);
 }, [-0.4, -0.05, -0.7, 0.55, 2.5, 0.7], 0.06));
 
@@ -131,7 +130,7 @@ function church(far) {
   if (!far) for (const [u, a, b] of [[-2.6, "paint #3f63a8", "gold #c79a3e"], [2.6, "paint #b8343a", "gold #c79a3e"]]) { k.block("wood #a9682f", NORTH(36.3), u - 0.5, u + 0.5, 4.45, 5.35, 0, 0.12); k.pane(WHITE, NORTH(36.3), u - 0.4, u + 0.4, 4.55, 5.25, 0.13); k.pane(a, NORTH(36.3), u - 0.24, u + 0.24, 4.62, 5.02, 0.14); k.pane(b, NORTH(36.3), u - 0.12, u + 0.12, 5.04, 5.2, 0.14); }
   for (let i = 0; i < 4; i++) s.skin(i ? STEP : "stone #a9a59c", [i ? up - 0.15 * i - 0.15 : DEEP, up - 0.15 * i].map((y) => box(-14.2, 14.2, 27.9, 39.2 + i * 0.42).map(([x, n]) => [x, y, -n]))); s.skin(STEP, [DEEP, 0.12].map((y) => box(-14.2, 14.2, 27.9, 40.4).map(([x, n]) => [x, y, -n])));
   if (!far) for (const x of [-9.7, -4, 4, 9.7]) { s.box("stone #a7a59f", x, -38.4, 1.7, 0.6, up, up + 0.65); s.box("plain #5b7a35", x, -38.4, 1.5, 0.45, up + 0.65, up + 0.95); }
-  s.box("stone #8d8a84", 0, -34, 1.1, 1.1, 6, 7.3); if (far) k.turned(BRONZE, 0, 34, [[0.6, 7.3], [0.5, 9.6], [0.1, 10.9]], 6); else t.m.body(BRONZE, saint("christ"), [0, 34], 7.3, PI / 2, 1.95);
+  s.box("stone #8d8a84", 0, -34, 1.1, 1.1, 6, 7.3); if (far) k.turned(BRONZE, 0, 34, [[0.6, 7.3], [0.5, 9.6], [0.1, 10.9]], 6); else t.m.body(BRONZE, christ(), [0, 34], 7.3, PI / 2, 1.95);
   // The four domes.
   t.dome(0.1, 0.6, 11, 16, [[12.15, 31], [12.2, 31.3], [11.2, 31.95], [10, 33.1], [9, 34.5], [8, 35.65], [7, 36.6], [6, 37.45], [4.6, 38.35], [3, 38.95], [1.65, 39.2]], [1.65, 43.5, 2.25], [50.6, 56.8, 3, 0.34], 60);
   k.turned(DARK, 0.1, 0.6, [[2.2, 43.7], [1.75, 44.4], [1.2, 46.8], [0.75, 49], [0.42, 50.9]], far ? 8 : 20); if (!far) k.turned(DARK, 0.1, 0.6, [[0.42, 50.8], [0.75, 50.9], [0.75, 51.05], [0.3, 51.1]], 12);
@@ -211,7 +210,7 @@ function shed(far) {
 
 // ---- the park. Everything below is in meters from the middle of the map, x to the east and y to the north.
 const D = JSON.parse(readFileSync(new URL("bazantarnia.json", import.meta.url), "utf8")), pairs = (r) => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]);
-const PAVE = "stone #d2b795", GRAVEL = "stone #cdc5b4", KERB = "stone #8f8d89", BIKE = "stone #b77a68", TAR = "stone #8b8a88", EARTH = "stone #a08a68", PLANK = "wood #8a6a4a", GABION = "stone #8c8a82", STEEL = "metal #b9bdbf", POST = "metal #7f8588", CORTEN = "copper #9c4526", RED = "metal #9a2f22", HEDGE = "plain #54752f", SHRUB = "plain #4b6a31", DUSK = "plain #5a3338", ROSES = ["plain #efe6da", "plain #d98a9a", "plain #c43f50"], CONCRETE = "stone #c9c8c2", SEAT = "wood #7c4630", LAWN = "plain #6f8d43", GRANITE = "stone #a5a29b", LAMP = "lamp #fff1d2";
+const PAVE = "stone #d2b795", GRAVEL = "stone #cdc5b4", KERB = "stone #8f8d89", BIKE = "stone #b77a68", TAR = "stone #8b8a88", EARTH = "stone #a08a68", PLANK = "wood #8a6a4a", GABION = "stone #8c8a82", STEEL = "metal #b9bdbf", POST = "metal #7f8588", RED = "metal #9a2f22", HEDGE = "plain #54752f", SHRUB = "plain #4b6a31", DUSK = "plain #5a3338", ROSES = ["plain #efe6da", "plain #d98a9a", "plain #c43f50"], CONCRETE = "stone #c9c8c2", SEAT = "wood #7c4630", LAWN = "plain #6f8d43", GRANITE = "stone #a5a29b", LAMP = "lamp #fff1d2";
 const within = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = [r[i], r[j]]; if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const dice = (seed) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }, circle = (x, y, r, c = 32) => Array.from({ length: c }, (_, i) => [x + r * cos((i / c) * 2 * PI), y + r * sin((i / c) * 2 * PI)]);
 /** Spots read from the aerial photo, in its own pixels. */
@@ -323,7 +322,7 @@ function garden() {
   const light = mast(HUB, shot([[1008, 1236]])[0], 9.8, 1.3, "wood #5e3527"); return { m, light };
 }
 
-/** The skatepark by the crossroads, with the sculptures near it. */
+/** The skatepark by the crossroads. */
 function skatepark() {
   const spot = [1852, -1000], t = park(spot), { m, s, at } = t, line = (list, h, wide) => { const [a, b] = skate(list); t.band(CONCRETE, [a, b], wide, -0.1, h); t.band(STEEL, [a, b], wide + 0.04, h - 0.05, h + 0.01); };
   m.drape(CONCRETE, pairs(D.areas.skate), 0.24); m.drape(LAWN, skate([[510, 650], [585, 630], [600, 685], [540, 715]]), 0.3);
@@ -332,22 +331,15 @@ function skatepark() {
   { const [a, b] = skate([[810, 245], [850, 225]]); for (const p of [a, b]) t.post(STEEL, p, 0.6, 0.03); t.bar(STEEL, a, 0.6, b, 0.6, 0.06); }
   // Tall floodlights.
   const M = skate([[685, 630], [855, 550], [145, 610], [425, 860]]); for (const p of M) { t.turned(STEEL, p, [[0.12, -0.2], [0.07, 9]], 8); t.bar(STEEL, [p[0] - 0.6, p[1]], 9, [p[0] + 0.6, p[1]], 9, 0.08); for (const u of [-0.45, 0.45]) { const y = t.low(p); s.box(POST, p[0] + u, -p[1], 0.4, 0.3, y + 9.05, y + 9.2); s.box(LAMP, p[0] + u, -p[1], 0.32, 0.22, y + 9, y + 9.06); } }
-  // "Sculpture in the park": letters of rusty steel, piled on top of each other.
-  { const c = [1841, -1024.5], a = 0.35, w = 0.11, put = (x, y, size, lines) => { for (const l of lines) for (let i = 0; i + 1 < l.length; i++) { const e = ([u, v]) => { const g = x + u * size; return at([c[0] + g * cos(a), c[1] + g * sin(a)], y + v * size); }; s.bar(CORTEN, e(l[i]), e(l[i + 1]), 0.42 * 0.8, w); } };
-    put(-0.75, 2.05, 0.55, [[[0, 1], [0.25, 0], [0.6, 1]]]); put(-0.3, 2, 0.75, [[[0, 1], [0.8, 1.1], [0, 0], [0.85, 0.05]]]); put(0.45, 2.15, 0.45, [[[0, 0.5], [0.7, 0.6], [0.4, 1], [0, 0.6], [0.2, 0], [0.8, 0.1]]]); put(0.85, 2.25, 0.4, [[[0, 0.1], [0.5, 0.9], [0.5, 0.1], [1, 0.7]]]);
-    put(-0.6, 1.45, 0.6, [[[0, 1], [0, 0], [0.6, 0], [0.6, 0.5], [0, 0.5]]]); put(0.05, 1.45, 0.65, [[[0, 0], [0.45, 1], [0.9, 0]], [[0.2, 0.35], [0.7, 0.35]]]); put(-0.6, 0.95, 0.55, [[[0, 1], [0.45, 0], [0.95, 0.8], [1.45, 0], [1.9, 1]]]); put(-0.95, 0.5, 0.5, [[[0.9, 0], [0.9, 1], [0.2, 1], [0.2, 0.5], [0.9, 0.5], [0, 0]]]); put(-0.3, 0.5, 0.5, [[[0.1, 0.8], [0.8, 0.8], [0.8, 0], [0.1, 0], [0.1, 0.45], [0.8, 0.45]]]); put(0.35, 0.3, 0.7, [[[0.1, 0], [0.1, 1], [0.8, 1], [0.8, 0.5], [0.1, 0.5]]]);
-    put(-0.75, 0, 0.5, [[[0, 1], [0.1, 0.05], [0.6, 0], [0.7, 0.9]]]); put(-0.3, 0, 0.55, [[[0.1, 0], [0.1, 1]], [[0.8, 0.95], [0.1, 0.45], [0.9, 0]]]); put(0.3, 0, 0.5, [[[0, 0.8], [0.2, 0], [0.7, 0.1], [0.8, 0.9]]]); }
   return { m, light: mast(spot, M[0], 9.1) };
 }
 
-/** The square in front of the church, with its cross and monuments, and the sports pitches behind it. */
+/** The square in front of the church, with its cross, and the sports pitches behind it. */
 function square() {
   const spot = [2110, -880], t = park(spot), { m, s, low, at } = t, c = cos(TURN), d = sin(TURN), own = ([x, n]) => [AT[0] + x * c - n * d, AT[1] + x * d + n * c];
   m.drape("stone #b9b5ac", pairs(D.areas.yard), 0.04); m.drape("stone #b98a74", [[-14, 39], [14, 39], [17, 49], [9, 51.5], [-9, 51.5], [-17, 49]].map(own), 0.12); for (const x of [-15, 0, 15]) t.ribbon("stone #d8cfc0", [own([x * 0.8, 40]), own([x * 1.02, 49])], 0.6, 0.16);
-  // The mission cross, the bust of János Esterházy, and Blessed Ladislaus with his cross.
+  // The mission cross. The modern statues beside it are left out, because their sculptors may still hold the rights.
   { const p = [2071, -877], a = TURN, u = [cos(a), sin(a)]; t.post("wood #5b3a26", p, 8, 0.16); t.bar("wood #5b3a26", [p[0] - u[0] * 1.9, p[1] - u[1] * 1.9], 6.1, [p[0] + u[0] * 1.9, p[1] + u[1] * 1.9], 6.1, 0.3); t.turned(GRANITE, p, [[0.9, -0.1], [0.9, 0.25], [0.7, 0.4]], 8); }
-  { const p = [2072.5, -886]; m.block("stone #a8736a", box(p[0] - 0.42, p[0] + 0.42, p[1] - 0.42, p[1] + 0.42), low(p) - 0.2, low(p) + 1.75); m.block("stone #8d8a84", box(p[0] - 0.75, p[0] + 0.75, p[1] - 0.75, p[1] + 0.75), low(p) - 0.2, low(p) + 0.18); m.body(BRONZE, once("bust", () => mesh((x, y, z) => { let f = egg(x, y - 0.05, z, 0.17, 0.26, 0.32); f = join(f, egg(x, y - 0.32, z, 0.09, 0.18, 0.09), 0.06); f = join(f, egg(x + 0.02, y - 0.55, z, 0.135, 0.18, 0.115), 0.05); return max(f, -y); }, [-0.3, -0.05, -0.45, 0.3, 0.85, 0.45], 0.06)), p, low(p) + 1.75, 2, 1.1); }
-  { const p = own([16.5, 41.5]); m.block("stone #35322f", box(p[0] - 0.55, p[0] + 0.55, p[1] - 0.55, p[1] + 0.55), low(p) - 0.2, low(p) + 1.7); m.body(BRONZE, saint("friar"), p, low(p) + 1.7, TURN + PI / 2, 1.25); }
   // Two rows of slim thujas along the church's side.
   for (let n = -30; n < 28; n += 2.1) if (abs(n) > 8) t.turned("plain #3f5f35", own([26.4, n]), [[0.35, -0.1], [0.55, 0.5], [0.45, 1.8], [0.05, 3.1]], 7);
   // ---- a football pitch and a basketball court inside one tall fence
@@ -362,7 +354,7 @@ function square() {
   void at; return { m, light: mast(spot, M[0], 9.1) };
 }
 
-const PARK = "Outlines of paths, playgrounds, pitches and hedges, and where the benches stand, come from OpenStreetMap. Beds, walls, lamps and small things are placed on GUGiK's open aerial photo. Play equipment and sculptures are simplified, and their heights are estimated.";
+const PARK = "Outlines of paths, playgrounds, pitches and hedges, and where the benches stand, come from OpenStreetMap. Beds, walls, lamps and small things are placed on GUGiK's open aerial photo. Play equipment is simplified, and its height is estimated. Modern sculptures are left out.";
 const ALL = {
   "ursynow-ladislaus-church": { make: near(church), name: "Church of Blessed Ladislaus of Gielniów", building: "w96577299", notes: `Outline from OpenStreetMap. Heights of the walls, the roofs and the four domes measured from GUGiK's open surface model and roof shapes. How many windows the main dome has, and where they stand at the back, is estimated. The statue is a simple shape. ${COLORS}` },
   "ursynow-ladislaus-belfry": { make: near(belfry), name: "Bell tower of the Church of Blessed Ladislaus", building: "w813709167", notes: `Its middle, width and heights are measured from GUGiK's open surface model, because OpenStreetMap's outline takes in what stands beside it. The bell's width is the published one, and its frame is simplified. ${COLORS}` },

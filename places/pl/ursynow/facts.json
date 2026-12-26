@@ -406,7 +406,7 @@
 "w415822072":{"name":"Biblioteka dla Dzieci i Młodzieży Nr 3","height":3.5,"use":"public"},
 "w416660569":{"name":"Shamto","height":3.3,"use":"retail"},
 "w422817689":{"name":"Rangoli kuchnia Indyjska i Thajska","height":3.8,"use":"restaurant"},
-"w431575048":{"name":"Dom rodziny Wróblewskich","height":13.8,"use":"house"},
+"w431575048":{"height":13.8,"use":"house"},
 "w431936713":{"name":"Willa Krasnowola","height":7.5,"use":"detached","wikidata":"Q33603347"},
 "w431939008":{"name":"Lewiatan","height":3.8,"use":"retail","website":"https://www.lewiatan.pl/znajdz-sklep/lewiatan-warszawa-krasnowolska-69"},
 "w431939023":{"height":5.8,"year":"1935","use":"detached"},
