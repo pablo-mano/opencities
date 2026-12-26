@@ -1,7 +1,7 @@
 // Shapes landmarks of Kraków, and its tall chimneys and cooling towers, from flat pieces, and writes them to places/pl/krakow/buildings/.
 // Roof planes come from GUGiK's open LoD2 models, tower heights from its open surface model (NMPT, 0.5 m), and plans from OpenStreetMap.
 // Windows, colors and the stages of the helmets are drawn by eye from the openly licensed photos listed in each file.
-//   node site/scripts/art/krakow.mjs [cathedral barbican chimneys]
+//   node site/scripts/art/krakow.mjs [barbican chimneys]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { groundFrom } from "../../../packages/opencities/src/builder/bridges.mjs";
 import { fromGrid, toGrid } from "../../../packages/opencities/src/builder/poland.mjs";
@@ -57,45 +57,6 @@ const middle = (r) => [0, 1].map((k) => r.reduce((s, c) => s + c[k], 0) / r.leng
 /** The corners of a square, counterclockwise from the southwest. */
 const square = ([x, y], half, turn) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const a = (turn * PI) / 180; return [x + half * (i * cos(a) - j * sin(a)), y + half * (i * sin(a) + j * cos(a))]; });
 const ROUND = { roof: "pointed" }, SHAPES = {};
-
-SHAPES.cathedral = () => {
-  const BRICK = "#a05a45", STONE = "#d9d2c3", LEAD = "#59635f", DARK = "#3f4345", COPPER = "#7fb09a", GOLD = "#cfa442", id = "w85151350", foot = footOf(id), o = data.cathedral.origin, s = sheet(o, foot), T = 14;
-  const clock = [19.8, 70.4], silver = [29.9, 43.8], bell = [55.3, 90.3], vasa = [37.3, 44.8], golden = [50.2, 48.2], tower = sheet(o, footOf("w396000369"));
-  for (const r of data.cathedral.roofs) {
-    const m = middle(r);
-    if (near(r, clock, 9.5) || near(r, silver, 6)) continue;
-    if (near(r, bell, 9.6)) { tower.plane(r, 0, m[1] && max(...r.map((c) => c[2])) > 262 && near(r, bell, 5.2) ? COPPER : BRICK, COPPER); continue; }
-    // The wing east of the bell tower is a building of its own on the map.
-    if (m[1] > 85 && m[0] > 60) continue;
-    const dome = near(r, golden, 4.6) ? GOLD : near(r, vasa, 5) ? DARK : null, small = !dome && r.length < 5 && [[41.5, 74], [37, 75], [45.3, 77], [78, 61.5], [22, 42.5], [62, 52], [72.3, 54.5]].some((c) => near(r, c, 3.6));
-    s.plane(r, 0, STONE, dome ?? (small ? COPPER : LEAD));
-  }
-  // The clock tower: brick, then a green helmet in three stages with statues at its corners.
-  const Z = 223.5, top = data.cathedral.tops[0];
-  s.add(square(clock, 5.9, T), 0, Z + 15, { wall: STONE, roofColor: STONE }); s.add(square(clock, 5.8, T), Z + 15, 267, { wall: BRICK, roofColor: COPPER }); s.add(square(clock, 6.2, T), 266, 267.4, { wall: STONE, roofColor: COPPER });
-  { const q = square(clock, 5.8, T); for (let k = 0; k < 4; k++) { const [a, b] = [q[k], q[(k + 1) % 4]]; s.on(a, b, 4.9, 6.7, 254, 260, 0.12, { roof: "gable", roofHeight: 1.2, ridge: "short", wall: "#343a42", roofColor: "#343a42" }); s.on(a, b, 4.2, 7.4, 261.6, 264.8, 0.18, { wall: "#2f3336", roofColor: GOLD }); s.on(a, b, 4.5, 7.1, 261.9, 264.5, 0.26, { wall: "#e2d9c2", roofColor: GOLD }); } }
-  for (let i = 0; i < 4; i++) s.add(square(clock, 5.9 - i * 0.42, T), 267.4 + i, 268.4 + i, { wall: COPPER, roofColor: COPPER });
-  s.add(square(clock, 4.3, T), 271.4, 277.4, { wall: COPPER, roofColor: COPPER }); s.add(square(clock, 4.8, T), 277.4, 278.2, { wall: "#6a9c87", roofColor: COPPER });
-  { const q = square(clock, 4.3, T); for (let k = 0; k < 4; k++) s.on(q[k], q[(k + 1) % 4], 3.3, 5.3, 272.2, 276.4, 0.12, { roof: "gable", roofHeight: 0.8, ridge: "short", wall: "#2f3b3a", roofColor: "#2f3b3a" }); }
-  for (const c of square(clock, 5, T)) { s.stage(c, 0.8, 6, 0, 267.4, 271, { wall: COPPER, roofColor: COPPER }); s.stage(c, 0.45, 6, 0, 271, 273.4, { ...ROUND, roofHeight: 1, wall: "#6a9c87", roofColor: "#6a9c87" }); }
-  for (const c of square(clock, 4.1, T)) s.stage(c, 0.5, 6, 0, 278.2, 280, { ...ROUND, roofHeight: 0.8, wall: "#6a9c87", roofColor: "#6a9c87" });
-  s.stage(clock, 3.9, 8, 22.5 + T, 278.2, 281, { roof: "dome", roofHeight: 2.8, wall: COPPER, roofColor: COPPER }); s.stage(clock, 2.4, 8, 22.5 + T, 280, 286.6, { wall: COPPER, roofColor: COPPER });
-  for (let i = 0; i < 8; i++) { const a = ((i * 45 + T) * PI) / 180, c = [clock[0] + 2.22 * cos(a), clock[1] + 2.22 * sin(a)]; s.stage(c, 0.5, 4, T + 45 + i * 45, 281.2, 285.4, { wall: "#2f3b3a", roofColor: "#2f3b3a" }); }
-  s.stage(clock, 2.8, 8, 22.5 + T, 286.6, 287.2, { wall: "#6a9c87", roofColor: COPPER }); s.stage(clock, 2.4, 12, 0, 287.2, 289.6, { roof: "dome", roofHeight: 2.4, wall: COPPER, roofColor: COPPER }); s.stage(clock, 1, 8, 0, 289, 291.4, { wall: COPPER, roofColor: COPPER }); s.stage(clock, 1.15, 8, 0, 291.4, top, { ...ROUND, roofHeight: top - 291.4, wall: COPPER, roofColor: COPPER });
-  // The Tower of Silver Bells: pale stone, brick, a brick octagon and a slender lead cone.
-  s.add(square(silver, 4.3, T + 3), 0, Z + 14, { wall: STONE, roofColor: STONE }); s.add(square(silver, 4.2, T + 3), Z + 14, 258.4, { wall: BRICK, roofColor: LEAD }); s.add(square(silver, 4.45, T + 3), 258.4, 259, { wall: STONE, roofColor: LEAD });
-  { const q = square(silver, 4.2, T + 3); for (let k = 0; k < 4; k++) for (const [y0, y1] of [[241, 244], [247, 250], [252.6, 256.2]]) { s.on(q[k], q[(k + 1) % 4], 3.3, 5.1, y0 - 0.3, y1 + 0.4, 0.1, { roof: "gable", roofHeight: 0.9, ridge: "short", wall: STONE, roofColor: STONE }); s.on(q[k], q[(k + 1) % 4], 3.6, 4.8, y0, y1, 0.18, { roof: "gable", roofHeight: 0.8, ridge: "short", wall: "#343a42", roofColor: "#343a42" }); } }
-  s.stage(silver, 4, 8, 22.5 + T + 3, 259, 265, { wall: BRICK, roofColor: LEAD });
-  for (let i = 0; i < 8; i++) { const a = ((i * 45 + T + 3) * PI) / 180, p = (u, v) => [silver[0] + (3.7 + v) * cos(a) - u * sin(a), silver[1] + (3.7 + v) * sin(a) + u * cos(a)]; for (const [w, y0, y1, d, m] of [[0.75, 259.8, 264.2, 0.1, STONE], [0.42, 260.3, 263.7, 0.2, "#343a42"]]) s.add([p(-w, -0.3), p(-w, d), p(w, d), p(w, -0.3)], y0, y1, { wall: m, roofColor: m }); }
-  s.stage(silver, 4.5, 8, 22.5 + T + 3, 265, data.cathedral.tops[2], { ...ROUND, roofHeight: data.cathedral.tops[2] - 265, wall: LEAD, roofColor: LEAD });
-  // Lanterns on the two great chapels, and tall windows in the choir.
-  for (const [c, m] of [[golden, GOLD], [vasa, DARK]]) { const z = max(...data.cathedral.roofs.filter((r) => near(r, c, 4.6)).flat().map((q) => q[2])); s.stage(c, 0.95, 8, 0, z - 1, z + 1.8, { wall: STONE, roofColor: m }); s.stage(c, 1.1, 8, 0, z + 1.8, z + 4, { ...ROUND, roofHeight: 2.2, wall: m, roofColor: m }); }
-  s.lancets([47.5, 53.6], [77, 60.4], 5, 2, 240, 246.5, { frame: null }); s.lancets([72, 79.6], [42.5, 72.7], 5, 2, 240, 246.5, { frame: null });
-  s.save(id, "Wawel Cathedral", round((top - foot) * 10) / 10, ["Krakow - Wawel Cathedral from balloon - 1.jpg", "Krakow Wawel 2.jpg"], "Roofs and domes follow the survey office's LoD2 model, and the tops of the towers its laser grid. The height is to the top of the clock tower, above the average ground around the cathedral. The stages of the helmets, the windows and the colors are estimated from photos.");
-  // Sigismund's bell tower.
-  tower.stage(bell, 0.5, 8, 0, 283, data.cathedral.tops[1], { ...ROUND, roofHeight: data.cathedral.tops[1] - 283, wall: GOLD, roofColor: GOLD });
-  tower.save("w396000369", "Sigismund Tower", round((data.cathedral.tops[1] - footOf("w396000369")) * 10) / 10, ["Krakow - Wawel Cathedral from balloon - 1.jpg"], "The shape follows the survey office's LoD2 model, and the top its laser grid. Colors are estimated from a photo.");
-};
 
 SHAPES.barbican = () => {
   const BRICK = "#9c5a43", DARK = "#2f2a29", STONE = "#cfc3ab", TILE = "#b5533a", COPPER = "#7fae93", id = "r13562708", foot = footOf(id), s = sheet(toGrid(data.barbican.middle[1], data.barbican.middle[0]), foot), H = (z) => foot + z, R = data.barbican.radius, rad = (d) => (d * PI) / 180, at = (r, d) => [r * cos(rad(d)), r * sin(rad(d))];

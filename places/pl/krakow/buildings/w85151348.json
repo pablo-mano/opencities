@@ -2,6 +2,13 @@
   "id": "w85151348",
   "name": "Senators' Tower",
   "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 51,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-26"
+    }
+  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/85151348",
     "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1261_gml.zip",
@@ -9,5 +16,5 @@
     "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
     "https://commons.wikimedia.org/wiki/File:Krak%C3%B3w_Zamek_Kr%C3%B3lewski_23.jpg"
   ],
-  "notes": "The shape is the 3D model in models/senators-tower.json, drawn by site/scripts/art/wawel-castle.mjs. Its width follows OpenStreetMap and the roof the laser grid. The windows and the brackets under the gallery are drawn by eye."
+  "notes": "The shape is the 3D model in models/senators-tower.json, drawn by site/scripts/art/wawel-castle.mjs. Its width follows OpenStreetMap and the roof the laser grid. The windows and the brackets under the gallery are drawn by eye. The height is to the tip of the roof."
 }
