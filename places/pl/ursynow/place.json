@@ -1,0 +1,211 @@
+{
+  "id": "pl/ursynow",
+  "name": "Ursynów",
+  "region": "Masovian Voivodeship",
+  "country": "Poland",
+  "names": {
+    "zh": {
+      "name": "Ursynów",
+      "region": "马佐夫舍省"
+    },
+    "es": {
+      "name": "Ursynów",
+      "region": "Voivodato de Mazovia"
+    },
+    "fr": {
+      "name": "Ursynów",
+      "region": "Voïvodie de Mazovie"
+    },
+    "ja": {
+      "name": "Ursynów",
+      "region": "マゾフシェ県"
+    },
+    "de": {
+      "name": "Ursynów",
+      "region": "Woiwodschaft Masowien"
+    },
+    "pt": {
+      "name": "Ursynów",
+      "region": "Voivodia da Mazóvia"
+    },
+    "it": {
+      "name": "Ursynów",
+      "region": "Voivodato della Masovia"
+    },
+    "ko": {
+      "name": "Ursynów",
+      "region": "마조프셰주"
+    },
+    "hi": {
+      "name": "Ursynów",
+      "region": "मासोवियन वोईवोडीशिप"
+    },
+    "pl": {
+      "name": "Ursynów",
+      "region": "województwo mazowieckie"
+    },
+    "ru": {
+      "name": "Ursynów",
+      "region": "Мазовецкое воеводство"
+    },
+    "he": {
+      "name": "Ursynów",
+      "region": "מזוביה"
+    },
+    "fi": {
+      "name": "Ursynów",
+      "region": "Masovian voivodikunta"
+    },
+    "ar": {
+      "name": "Ursynów",
+      "region": "محافظة مازوفيا"
+    },
+    "id": {
+      "name": "Ursynów",
+      "region": "Provinsi Mazowsze"
+    },
+    "tr": {
+      "name": "Ursynów",
+      "region": "Mazovya Voyvodalığı"
+    },
+    "vi": {
+      "name": "Ursynów",
+      "region": "województwo mazowieckie"
+    },
+    "ne": {
+      "name": "Ursynów",
+      "region": "województwo mazowieckie"
+    },
+    "th": {
+      "name": "Ursynów",
+      "region": "จังหวัดมาซอฟแช"
+    }
+  },
+  "kind": "city",
+  "center": [
+    52.1455,
+    21.035
+  ],
+  "reach": 5500,
+  "population": 149879,
+  "populationSource": "https://www.openstreetmap.org/relation/2536107",
+  "qualifies": "Ursynów has about 149,879 people.",
+  "osm": "relation/2536107",
+  "wikidata": "Q1280107",
+  "style": "warsaw",
+  "maintainers": [
+    "pablo-mano"
+  ],
+  "photos": null,
+  "most": 40000,
+  "counts": {
+    "mapped": 42730,
+    "drawn": 40000,
+    "recorded": 32602,
+    "floors": 6415,
+    "guessed": 983,
+    "sections": 2890,
+    "bridges": 289,
+    "trees": 72911,
+    "mappedTrees": 21784
+  },
+  "relief": 36,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      52.1573,
+      21.03
+    ],
+    "facing": 30,
+    "distance": 330,
+    "rise": 0.34
+  },
+  "walk": {
+    "at": [
+      52.15705,
+      21.0294
+    ],
+    "facing": 44
+  },
+  "landmarks": [
+    {
+      "id": "w949228006",
+      "name": "Church of the Ascension",
+      "names": {
+        "zh": "天主教華沙主升天教堂",
+        "pl": "Kościół Wniebowstąpienia Pańskiego w Warszawie"
+      }
+    },
+    {
+      "id": "w240819068",
+      "name": "Krasiński Palace",
+      "names": {
+        "de": "Krasiński-Palais",
+        "it": "Palazzo Krasiński",
+        "pl": "Pałac Krasińskich na Ursynowie"
+      }
+    },
+    {
+      "id": "w169247553",
+      "name": "Służewiec Racecourse",
+      "wikidata": "Q2083725",
+      "names": {
+        "es": "Hipódromo de Służewiec",
+        "ja": "スウジェビエツ競馬場",
+        "de": "Pferderennbahn Służewiec",
+        "pl": "Tor wyścigów konnych Służewiec",
+        "ru": "Ипподром Служевец"
+      }
+    },
+    {
+      "id": "n38449976",
+      "name": "Kazurka",
+      "wikidata": "Q9381092",
+      "names": {
+        "pl": "Wzgórze Trzech Szczytów"
+      }
+    },
+    {
+      "id": "n1137779926",
+      "name": "Kopa Cwila",
+      "wikidata": "Q11743303",
+      "names": {
+        "es": "Montículo de Cwil",
+        "pl": "Kopa Cwila"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "The mountains beyond the map"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), digital terrain model, through Mapterhorn",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+      "used": "Heights of buildings that the map has no height for, from a 2023 laser scan"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow.mjs",
+      "used": "Shapes of the Church of the Ascension, Krasiński Palace, the stand of Służewiec Racecourse and the tops of Kopa Cwila and Kazurka, made from OpenStreetMap and GUGiK data"
+    }
+  ]
+}

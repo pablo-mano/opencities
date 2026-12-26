@@ -19,18 +19,21 @@ export const groundOf = (tileAt, zoom = ZOOM, size = SIZE) => (lat, lon) => {
 };
 
 /** The bare ground inside a box of [south, west, north, east], as a function of latitude and longitude. */
-export async function portugalGround([s, w, n, e], say = () => {}) {
-  const px = (lon) => Math.floor(((lon + 180) / 360) * 2 ** ZOOM), py = (lat) => Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** ZOOM), edge = 0.001, tiles = new Map(), wanted = [];
+export const portugalGround = (box, say) => scannedGround(box, say, "Portugal");
+
+/** The same for any country whose laser scan Mapterhorn shares. Each `zoom` less makes the heights twice as far apart, and the download a quarter as large. */
+export async function scannedGround([s, w, n, e], say = () => {}, country, zoom = ZOOM) {
+  const px = (lon) => Math.floor(((lon + 180) / 360) * 2 ** zoom), py = (lat) => Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** zoom), edge = 0.001, tiles = new Map(), wanted = [];
   for (let x = px(w - edge); x <= px(e + edge); x++) for (let y = py(n + edge); y <= py(s - edge); y++) wanted.push([x, y]);
-  say(`Reading ${wanted.length} squares of bare ground from Portugal's laser scan...`);
+  say(`Reading ${wanted.length} squares of bare ground from ${country}'s laser scan...`);
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let t; (t = wanted.pop()); ) {
-      const b = await getBytes(`${TILES}/${ZOOM}/${t.join("/")}.webp`).catch((err) => { if (/answered 404/.test(err.message)) return null; throw err; });
+      const b = await getBytes(`${TILES}/${zoom}/${t.join("/")}.webp`).catch((err) => { if (/answered 404/.test(err.message)) return null; throw err; });
       if (!b) continue;
       const { data, info } = await sharp(b).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       if (info.width !== SIZE || info.height !== SIZE) throw new Error("The ground heights came back in another form.");
       tiles.set(t.join(), data);
     }
   }));
-  return groundOf((x, y) => tiles.get(`${x},${y}`));
+  return groundOf((x, y) => tiles.get(`${x},${y}`), zoom);
 }
