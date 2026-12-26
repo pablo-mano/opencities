@@ -171,6 +171,12 @@
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow-cichociemnych.mjs",
       "used": "The paths, playgrounds and wooden seats of the Park of the Cichociemni"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow-town-hall.mjs",
+      "used": "Shape of Ursynów Town Hall, made from OpenStreetMap and GUGiK data"
     }
   ]
 }
