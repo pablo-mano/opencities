@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
 import { DALLAS, DALLAS_DAY, DALLAS_PHOTO, dallasPhoto } from "./dallas.mjs";
 import { CANYON, CANYON_CURVE, CANYON_DAY, CANYON_PHOTO, canyonPhoto } from "./canyon.mjs";
+import { DUBLIN, DUBLIN_PHOTO, dublinPhoto } from "./dublin.mjs";
 import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
@@ -89,6 +90,8 @@ export async function hillsFor(center, half, step = 32, { survey = false, keep =
   up = up ?? (await tiled(center, half, across));
   if (known) { const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((center[0] * Math.PI) / 180); up = Array.from(up, (v, k) => { const z = known(center[0] - (Math.floor(k / across) * cell - half) / METERS, center[1] + ((k % across) * cell - half) / kx); return z === undefined ? v : z ?? Math.min(v, 2); }); }
   if (tall && !known) up = levelWater(bareGround(up, across, half, center, tall), across, half, center, lakes);
+  // Even a survey's bare ground can keep a ship that lay at the quay.
+  if (known && lakes.length) up = levelWater(up, across, half, center, lakes);
   if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
@@ -164,6 +167,8 @@ export const PHOTOS = {
   jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
   // Around Milford Sound.
   nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
+  // Dublin's center from a plane, and the rest from a satellite. June 4, 2023 had no clouds over the city.
+  ie: { area: DUBLIN, read: dublinPhoto(satellite(["S2B_MSIL2A_20230604T114349_R123_T29UPV_20240926T153613"], { range: "1000,5000", gamma: 1.6 })), source: DUBLIN_PHOTO },
   // Only Turku's own.
   fi: TURKU_PHOTO,
   // Only Prague's own.

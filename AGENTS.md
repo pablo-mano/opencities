@@ -50,12 +50,13 @@ OpenCities takes no side on which country a place belongs to. The same rule hold
 | `npm install` | Set up. Needs Node 22 or later |
 | `npm run dev` | Open the site at http://localhost:3517. Run it again after changing files in `places/` |
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
-| `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. In the US and Turku, and right after `npm run new` |
+| `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. In the US, Turku and central Dublin, and right after `npm run new` |
 | `npm run roads -- places/us/boston` | Read a place's roads again, with overpasses and interchanges at the right heights. `npm run new` already does this |
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run about -- places/us/boston` | Read what the building panel says again: addresses, opening hours, websites and official records. `npm run new` already does this |
 | `npm run sights -- places/us/yosemite` | Read the pages of a park's peaks, waterfalls and other named spots again. `npm run new` already does this for parks |
+| `npm run tree-shapes -- places/us/new-york` | Give each tree the shape of its species, such as a palm or a column, from the city's own list or OpenStreetMap, and change nothing else. `npm run new` already does this. Run it again after `npm run measure` |
 | `npm run languages -- places/us/boston` | Add names in languages the site has learned since the place was built, and name its five landmarks in every language |
 | `npm run areas -- places/jp/tokyo` | Find the neighborhood of each named building again, in countries where streets have no names. `npm run new` already does this |
 | `npm run speed -- fr/paris` | Measure how fast a place opens and how much memory it takes, with the site running. Says when it is over a limit |
