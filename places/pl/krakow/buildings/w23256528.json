@@ -1,0 +1,23 @@
+{
+  "id": "w23256528",
+  "name": "Cloth Hall",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 19,
+      "source": "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1261_gml.zip",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/23256528",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1261_gml.zip",
+    "https://commons.wikimedia.org/wiki/File:Krakow_-_Cloth_Hall_from_Basilica_-_5.jpg",
+    "https://commons.wikimedia.org/wiki/File:I10_044_Tuchhallen_und_Rathausturm.jpg",
+    "https://commons.wikimedia.org/wiki/File:Place_du_march%C3%A9,_Cracovie_-_53330345746.jpg",
+    "https://commons.wikimedia.org/wiki/File:Fiaker_and_Sukiennice_Krak%C3%B3w,_Poland,_September_2019.jpg",
+    "https://commons.wikimedia.org/wiki/File:Krak%C3%B3w_-_Sukiennice_%26_Wie%C5%BCa_Ratuszowa_(2).jpg",
+    "https://commons.wikimedia.org/wiki/File:2025_Rynek_G%C5%82%C3%B3wny_3,_Krak%C3%B3w,_Sukiennice,_1.jpg"
+  ],
+  "notes": "The shape is the 3D model in models/cloth-hall.json, drawn by site/scripts/art/cloth-hall.mjs. The plan and roofs follow the survey office's LoD2 model, and the height is to the attic of the main hall in that model, without the gables and vases above it. The arches, windows and attic bays were counted in photos, and their heights are estimated from them."
+}
