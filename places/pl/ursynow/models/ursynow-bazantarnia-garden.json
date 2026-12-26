@@ -1,0 +1,18 @@
+{
+  "id": "ursynow-bazantarnia-garden",
+  "name": "Przy Bażantarni Park: rose garden, footbridge and playgrounds",
+  "building": "w22987815",
+  "by": "pablo-mano",
+  "at": [
+    52.136352,
+    21.064361
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/bazantarnia.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "partly": true,
+  "replaces": [],
+  "notes": "Outlines of paths, playgrounds, pitches and hedges, and where the benches stand, come from OpenStreetMap. Beds, walls, lamps and small things are placed on GUGiK's open aerial photo. Play equipment and sculptures are simplified, and their heights are estimated. The map's ground is flat here, so the banks beside the sunken path are raised instead. Colors and small details are estimated from openly licensed photos on Wikimedia Commons.",
+  "corners": [28,-2,-240,-9,0,12,-1,98,-3,7,0,-9,-21,-98,7,2,98,-1,-2,-98,-14,2,98,1,13,-98,-6,-1,98,3],
+  "faces": [["#5e3527","plain",0,1,2,0,2,3,1,4,5,1,5,2,4,6,7,4,7,5,6,8,9,6,9,7,8,0,3,8,3,9,9,3,2,9,2,5,9,5,7]]
+}

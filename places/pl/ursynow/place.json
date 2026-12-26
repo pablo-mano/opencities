@@ -106,7 +106,7 @@
     "guessed": 983,
     "sections": 2890,
     "bridges": 289,
-    "trees": 72911,
+    "trees": 74621,
     "mappedTrees": 21784
   },
   "relief": 36,
@@ -171,6 +171,12 @@
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow-town-hall.mjs",
       "used": "Shape of Ursynów Town Hall, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/bazantarnia.mjs",
+      "used": "Shapes of the Church of Blessed Ladislaus of Gielniów, the buildings beside it and Przy Bażantarni Park, made from OpenStreetMap and GUGiK data"
     }
   ]
 }
