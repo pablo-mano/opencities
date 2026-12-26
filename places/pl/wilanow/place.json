@@ -75,6 +75,10 @@
     "ne": {
       "name": "Wilanów",
       "region": "województwo mazowieckie"
+    },
+    "th": {
+      "name": "Wilanów",
+      "region": "จังหวัดมาซอฟแช"
     }
   },
   "kind": "city",
@@ -128,7 +132,7 @@
     {"id":"w62343341","name":"Temple of Divine Providence","names":{"zh":"天佑国家圣殿","fr":"Temple de la Divine Providence","ja":"神の恵みの神殿","de":"Tempel der Göttlichen Vorsehung","pl":"Świątynia Opatrzności Bożej w Warszawie","ru":"Храм Провидения Божия"}},
     {"id":"w63060518","name":"St. Anne's Church","names":{"pl":"Kościół św. Anny"}},
     {"id":"w117590389","name":"St. Catherine's Church","names":{"de":"Katharinenkirche","pl":"Kościół św. Katarzyny w Warszawie"}},
-    {"id":"w96580389","name":"Natolin Palace","wikidata":"Q452316","names":{"zh":"納托林","fr":"Natolin","ja":"ナトリン","de":"Potocki-Palast","it":"Natolin","pl":"Zespół pałacowo-parkowy w Natolinie","ru":"Натолинский парк","vi":"Natolin"}}
+    {"id":"w34505182","name":"Old Wilanów Railway Station","wikidata":"Q60862373","names":{"fr":"Ancienne gare de Wilanów","pl":"Dawna stacja kolejki wilanowskiej"}}
   ],
   "sources": [
     {
