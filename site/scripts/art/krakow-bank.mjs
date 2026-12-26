@@ -35,13 +35,16 @@ for (const t of pieces) { const n = up(t); if (n[1] / hypot(...n) > 0.45) for (c
 const between = (t, low, high) => { let q = t; for (const [z, e] of [[low, 1], [high, -1]]) { const r = []; q.forEach((a, i) => { const b = q[(i + 1) % q.length], p = (a[2] - z) * e, o = (b[2] - z) * e; if (p >= 0) r.push(a); if (p >= 0 !== o >= 0) r.push(a.map((v, k) => mix(v, b[k], p / (p - o)))); }); q = r; if (q.length < 3) return []; } return q; };
 /** A steep piece belongs to one of the walls, or else it's a steep bit of lawn. */
 const WALLS = [RETAINING, WALL.map(([x, y]) => [x, y])].map((l) => l.map(to)), walled = (t) => { const c = [0, 1].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3); return WALLS.some((l) => nearest(l, ...c).d < 1.3); };
-const normals = new Map([[GRASS, []]]);
+// How far the lawn lies above the pit's floor. Packing a model may move a corner by a few centimeters, and the floor must never show through.
+const LIFT = 0.17, normals = new Map([[GRASS, []]]);
 for (const t of pieces) {
-  const n = up(t); if (steep(n) && walled(t)) continue;
+  const n = up(t); if (steep(n) && walled(t)) { const c = [0, 1].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3), m = nearest(WALLS[0], ...c).d < 1.3 ? LIME : BRICK; face(m, [n[0], 0.01, n[2]], ...t.map((p) => P(p, p[2] + LIFT))); continue; }
   const lawn = between(t, SHORE, 999), shore = between(t, WATER - 0.35, SHORE), own = t.map((p) => unit(soft.get(id(p)) ?? up(t))), d = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1]);
   const smooth = ([x, y]) => { const u = ((x - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (y - t[0][1])) / d, v = ((t[1][0] - t[0][0]) * (y - t[0][1]) - (x - t[0][0]) * (t[1][1] - t[0][1])) / d; return unit([0, 1, 2].map((k) => own[0][k] * (1 - u - v) + own[1][k] * u + own[2][k] * v)); };
-  for (let i = 1; i + 1 < lawn.length; i++) { const c = [lawn[0], lawn[i], lawn[i + 1]], turn = (c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[2][0] - c[0][0]) * (c[1][1] - c[0][1]); if (abs(turn) < 1e-6) continue; if (turn < 0) c.reverse(); s.tri(GRASS, ...c.map((p) => P(p, p[2] + 0.08))); for (const p of c) normals.get(GRASS).push(...smooth(p)); }
-  if (shore.length) face(EDGE, [0, 1, 0], ...shore.map((p) => P(p, p[2] + 0.06)));
+  for (let i = 1; i + 1 < lawn.length; i++) { const c = [lawn[0], lawn[i], lawn[i + 1]], turn = (c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[2][0] - c[0][0]) * (c[1][1] - c[0][1]); if (abs(turn) < 1e-6) continue; if (turn < 0) c.reverse(); // Each piece reaches a little under the next, so packing the model opens no cracks.
+    const m = [0, 1, 2].map((k) => (c[0][k] + c[1][k] + c[2][k]) / 3), wide = c.map((p) => { const l = hypot(p[0] - m[0], p[1] - m[1]) || 1; return p.map((v, k) => v + ((v - m[k]) / l) * 0.12); });
+    s.tri(GRASS, ...wide.map((p) => P(p, p[2] + LIFT))); for (const p of c) normals.get(GRASS).push(...smooth(p)); }
+  if (shore.length) face(EDGE, [0, 1, 0], ...shore.map((p) => P(p, p[2] + LIFT - 0.02)));
 }
 
 // ---------------------------------------------------------------- walks
@@ -64,9 +67,9 @@ const drape = (m, outline, lift) => {
 const LINES = WALKS.map(([, , ...line]) => bent(line));
 WALKS.forEach(([wide, kind], w) => {
   const rows = paced(LINES[w], 6);
-  for (let i = 0; i + 1 < rows.length; i++) drape(kind === "asphalt" ? ASPHALT : kind === "dirt" ? DIRT : PAVING, [beside(rows[i], -wide / 2), beside(rows[i + 1], -wide / 2), beside(rows[i + 1], wide / 2), beside(rows[i], wide / 2)], 0.14 + w * 0.005);
+  for (let i = 0; i + 1 < rows.length; i++) drape(kind === "asphalt" ? ASPHALT : kind === "dirt" ? DIRT : PAVING, [beside(rows[i], -wide / 2), beside(rows[i + 1], -wide / 2), beside(rows[i + 1], wide / 2), beside(rows[i], wide / 2)], LIFT + 0.06 + w * 0.005);
 });
-drape(PAVING, SQUARE, 0.12);
+drape(PAVING, SQUARE, LIFT + 0.04);
 { // Steps to the landing stage.
   const [a, b, n] = STEPS, { side } = paced([a, b], 99)[0], high = under(...a) + 0.1, low = under(...b) + 0.1;
   for (let i = 0; i < n; i++) { const z = [i, i + 1].map((k) => mix(high, low, k / n)), e = (k, d) => to([mix(a[0], b[0], k / n) + side[0] * d, mix(a[1], b[1], k / n) + side[1] * d]), top = max(z[0], ...[-1.5, 1.5].map((d) => (level(e(i + 0.5, d)) ?? 0) + 0.06)), out = sub(P(e(i + 1, 0), 0), P(e(i, 0), 0)); face(STEP, [0, 1, 0], ...[[i, -1.5], [i + 1, -1.5], [i + 1, 1.5], [i, 1.5]].map(([k, d]) => P(e(k, d), top))); face(STEP, out, P(e(i + 1, -1.5), top - 0.45), P(e(i + 1, 1.5), top - 0.45), P(e(i + 1, 1.5), top), P(e(i + 1, -1.5), top)); }

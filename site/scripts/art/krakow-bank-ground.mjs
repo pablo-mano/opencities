@@ -52,6 +52,11 @@ for (let i = 0; i < kept.length; i += 3) {
   if (Math.abs(area) < 0.02) continue;
   tris.push(area > 0 ? t : [t[0], t[2], t[1]]);
 }
+// A corner halfway up a bastion would pull a spike out of the wall, so it goes down to the wall's foot.
+for (const k of new Set(tris.flat())) {
+  const p = points[k]; if (nearest(BASTION, p[0], p[1]).d > 1.2) continue;
+  const round = Array.from({ length: 12 }, (_, i) => laser(p[0] + 4 * Math.cos((i * Math.PI) / 6), p[1] + 4 * Math.sin((i * Math.PI) / 6))), foot = min(...round), top = max(...round); if (p[2] > foot + 3 && p[2] < top - 1.2) p[2] = foot;
+}
 // The rim is every side that only one triangle has.
 const sides = new Map(); for (const t of tris) t.forEach((a, i) => sides.set(`${a},${t[(i + 1) % 3]}`, [a, t[(i + 1) % 3]]));
 const next = new Map([...sides.values()].filter(([a, b]) => !sides.has(`${b},${a}`)).map(([a, b]) => [a, b])), start = next.keys().next().value, rim = [start]; for (let k = next.get(start); k !== start && rim.length < 999; k = next.get(k)) rim.push(k);
