@@ -1,0 +1,22 @@
+{
+  "id": "w136648568",
+  "name": "Oskar Schindler's Enamel Factory",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 13.1,
+      "source": "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1261_gml.zip",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/136648568",
+    "https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/1261_gml.zip",
+    "https://commons.wikimedia.org/wiki/File:Krakow_Fabryka_Schindlera.jpg",
+    "https://commons.wikimedia.org/wiki/File:Krak%C3%B3w_-_Fabryka_Emalia_Oskara_Schindlera_20240813-01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Krak%C3%B3w_-_Fabryka_Emalia_Oskara_Schindlera_20240813-02.jpg",
+    "https://commons.wikimedia.org/wiki/File:Fabryka_Schindlera_w_Krakowie_2019.jpg",
+    "https://commons.wikimedia.org/wiki/File:Oscar_Schindler_Factory_ul_Lipowa_IMG_7564.jpg"
+  ],
+  "notes": "The shape is the 3D model in models/schindler-factory.json, drawn by site/scripts/art/schindler.mjs. The plan, eaves and roof boxes follow the survey office's LoD2 model, and the height is to the eaves. The places of the windows on the street were measured in a photo whose camera was fitted to that plan. The yard side isn't in the photos, so its windows are drawn by eye."
+}
