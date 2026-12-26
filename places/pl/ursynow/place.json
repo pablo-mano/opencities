@@ -106,7 +106,7 @@
     "guessed": 983,
     "sections": 2890,
     "bridges": 289,
-    "trees": 72911,
+    "trees": 76312,
     "mappedTrees": 21784
   },
   "relief": 36,
@@ -168,7 +168,7 @@
       "name": "pablo-mano",
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow.mjs",
-      "used": "Shapes of the Church of the Ascension, Krasiński Palace, the stand of Służewiec Racecourse and the top of Kopa Cwila, made from OpenStreetMap and GUGiK data"
+      "used": "Shapes of the Church of the Ascension, Krasiński Palace, Natolin Palace, Służewiec Racecourse and Kopa Cwila, with what lies around them and their trees, made from OpenStreetMap and GUGiK data"
     },
     {
       "name": "Główny Urząd Geodezji i Kartografii (GUGiK), laser scan and aerial photo, edited by pablo-mano",
@@ -187,6 +187,12 @@
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/ursynow-town-hall.mjs",
       "used": "Shape of Ursynów Town Hall, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/bazantarnia.mjs",
+      "used": "Shapes of the Church of Blessed Ladislaus of Gielniów, the buildings beside it and Przy Bażantarni Park, made from OpenStreetMap and GUGiK data"
     }
   ]
 }

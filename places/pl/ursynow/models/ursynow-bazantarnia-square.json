@@ -1,0 +1,18 @@
+{
+  "id": "ursynow-bazantarnia-square",
+  "name": "Square and pitches of the Church of Blessed Ladislaus",
+  "building": "w96577300",
+  "by": "pablo-mano",
+  "at": [
+    52.137595,
+    21.065887
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/bazantarnia.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "partly": true,
+  "replaces": [],
+  "notes": "Outlines of paths, playgrounds, pitches and hedges, and where the benches stand, come from OpenStreetMap. Beds, walls, lamps and small things are placed on GUGiK's open aerial photo. Play equipment and sculptures are simplified, and their heights are estimated. Colors and small details are estimated from openly licensed photos on Wikimedia Commons.",
+  "corners": [260,-7,137,-1,0,1,0,91,0,1,0,-1,-2,-91,1,0,91,0,0,-91,-2,0,91,1,1,-91,-1,0,91,0],
+  "faces": [["#b9bdbf","plain",0,1,2,0,2,3,1,4,5,1,5,2,4,6,7,4,7,5,6,8,9,6,9,7,8,0,3,8,3,9,9,3,2,9,2,5,9,5,7]]
+}
