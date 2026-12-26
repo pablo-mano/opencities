@@ -242,7 +242,7 @@ function pitsOf(hills: Hills, pits: Pit[], material: THREE.ShaderMaterial) {
   material.defines.PITS = sides.length;
   material.uniforms.uPit = { value: sides };
   material.uniforms.uPitBox = { value: new THREE.Vector4(box.min.x, box.min.y, box.max.x, box.max.y) };
-  const { position, normal } = pitWalls(pits, groundOf({ ...hills, pits: undefined }), (ring) => THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []));
+  const { position, normal } = pitWalls(pits, groundOf({ ...hills, pits: undefined }), (ring) => THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []), (2 * hills.half) / (hills.across - 1));
   const mesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3)), under);
   return mesh;
 }

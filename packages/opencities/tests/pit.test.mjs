@@ -40,3 +40,29 @@ test("a pit needs a name, corners on the map and a floor with heights", () => {
   assert.equal(checkPits([{ ...good, floor: [[[52, 21], [52, 21.001], [52.001, 21]]] }], at).length, 1);
   assert.equal(checkPits(Array.from({ length: 33 }, () => good), at).length, 1);
 });
+
+// A mound 2 m high in the middle of a square of finely drawn ground, whose rim lies on the street.
+const mound = [{ edge: [[0, 0], [20, 0], [20, 20], [0, 20]], points: [[0, 0, 40], [20, 0, 40.2], [20, 20, 40.2], [0, 20, 40], [10, 10, 42]], floor: [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]] }];
+test("finely drawn ground can rise above the map's own", () => {
+  const up = sunk(street, mound);
+  assert.ok(Math.abs(up(10, 10) - 42) < 1e-9 && Math.abs(up(10, 5) - 41.05) < 1e-9);
+  assert.equal(up(-5, 10), street(-5));
+  const place = worldOf([], up, [], undefined, [], mound), p = { x: -3, y: street(-3), z: 10 };
+  for (let i = 0; i < 52; i++) { p.x += 0.25; place.push(p, 0.35, 1.8); p.y = place.floor(p.x, p.y, p.z); }
+  assert.ok(Math.abs(p.x - 10) < 0.01 && Math.abs(p.y - 42) < 0.01, `walked to ${p.x}, ${p.y}`);
+});
+test("finely drawn ground has soft light, and a hem under the ground around it", () => {
+  const { position, normal } = pitWalls(mound, street, () => []), tops = [];
+  assert.equal(position.length, (4 + 4 * 2) * 9);
+  for (let i = 0; i < position.length; i += 3) if (position[i + 1] === 42) tops.push(normal.slice(i, i + 3).join());
+  assert.equal(new Set(tops).size, 1);
+  for (let i = 0; i < position.length; i += 3) assert.ok(Math.abs(Math.hypot(...normal.slice(i, i + 3)) - 1) < 1e-6 && normal[i + 1] > 0);
+  assert.ok(position.filter((_, i) => i % 3 === 0).some((x) => x < -0.3));
+});
+test("finely drawn ground needs triangles made of its own points", () => {
+  const at = { center: [52, 21], reach: 6000 }, points = [[52, 21, 90], [52, 21.001, 90], [52.001, 21, 91]], good = { name: "Hill", edge: points.map(([a, b]) => [a, b]), points, floor: [[0, 1, 2]] };
+  assert.deepEqual(checkPits([good], at), []);
+  assert.equal(checkPits([{ ...good, floor: [[0, 1, 3]] }], at).length, 1);
+  assert.equal(checkPits([{ ...good, points: [[52, 21], ...points.slice(1)] }], at).length, 1);
+  assert.equal(checkPits([{ ...good, floor: Array.from({ length: 6001 }, () => [0, 1, 2]) }], at).length, 1);
+});

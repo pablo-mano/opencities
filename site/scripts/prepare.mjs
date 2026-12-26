@@ -96,7 +96,7 @@ for (const [id, folder] of source) {
   // A road through a hill, or a square below the street: latitude, longitude and meters above the sea at each corner.
   if ((place.tunnels || place.pits) && !preview) {
     const [lat, lon] = place.center, low = zeroOf(data.hills, place), spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, ...(up === undefined ? [] : [up - low])];
-    if (place.pits) data.hills.pits = place.pits.map(({ edge, floor }) => ({ edge: edge.map(spot), floor: floor.map((f) => f.map(spot)) }));
+    if (place.pits) data.hills.pits = place.pits.map(({ edge, points, floor }) => ({ edge: edge.map(spot), ...(points ? { points: points.map((p) => spot(p).map((v) => Math.round(v * 100) / 100)), floor } : { floor: floor.map((f) => f.map(spot)) }) }));
     if (place.tunnels) data.hills.tunnels = place.tunnels.map(({ from, to, ...rest }) => ({ from: spot(from), to: spot(to), ...rest }));
   }
   // The map in squares, so the first view opens before the rest arrives.

@@ -101,7 +101,7 @@ async function install(id, o) {
   const made = { id, name: o.name, building: o.building, by: "pablo-mano", at: m.at, source: o.source, license: "ODbL-1.0", ...(!o.simple && { near: true }), ...(o.partly && { partly: true }), replaces: o.replaces ?? [], notes: o.notes, corners, faces };
   const scene = json("scene.json"), outlines = outlinesOf(scene);
   if (!outlines.has(o.building)) outlines.set(o.building, []);
-  made.replaces = made.replaces.filter((r) => outlines.has(r));
+
   const bad = checkModel(made, `${id}.json`, { center: place.center, reach: scene.reach, outlines });
   if (bad.length) throw new Error(bad.join("\n"));
   // Every close-up version takes 5 MB of a phone's memory for its shadow, so simple shapes go without one.
