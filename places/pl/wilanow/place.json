@@ -124,70 +124,11 @@
     "facing": 93
   },
   "landmarks": [
-    {
-      "id": "w8106732",
-      "name": "Wilanów Palace",
-      "names": {
-        "zh": "维拉诺夫宫",
-        "es": "Palacio de Wilanów",
-        "fr": "Palais de Wilanów",
-        "ja": "ヴィラヌフ宮殿",
-        "de": "Wilanów-Palast",
-        "pt": "Palácio Wilanów",
-        "it": "Palazzo di Wilanów",
-        "ko": "빌라노우궁",
-        "hi": "विलानुव महल",
-        "pl": "Zespół pałacowy w Wilanowie",
-        "ru": "Вилянувский дворец",
-        "he": "ארמון וילאנוב",
-        "fi": "Wilanówin palatsi",
-        "id": "Istana Wilanów",
-        "tr": "Wilanów Sarayı",
-        "vi": "Cung điện Wilanów"
-      }
-    },
-    {
-      "id": "w62343341",
-      "name": "Temple of Divine Providence",
-      "names": {
-        "zh": "天佑国家圣殿",
-        "fr": "Temple de la Divine Providence",
-        "ja": "神の恵みの神殿",
-        "de": "Tempel der Göttlichen Vorsehung",
-        "pl": "Świątynia Opatrzności Bożej w Warszawie",
-        "ru": "Храм Провидения Божия"
-      }
-    },
-    {
-      "id": "w63060518",
-      "name": "St. Anne's Church",
-      "names": {
-        "pl": "Kościół św. Anny"
-      }
-    },
-    {
-      "id": "w117590389",
-      "name": "St. Catherine's Church",
-      "names": {
-        "de": "Katharinenkirche",
-        "pl": "Kościół św. Katarzyny w Warszawie"
-      }
-    },
-    {
-      "id": "w96580389",
-      "name": "Natolin Palace",
-      "wikidata": "Q452316",
-      "names": {
-        "zh": "納托林",
-        "fr": "Natolin",
-        "ja": "ナトリン",
-        "de": "Potocki-Palast",
-        "it": "Natolin",
-        "pl": "Zespół pałacowo-parkowy w Natolinie",
-        "ru": "Натолинский парк",
-        "vi": "Natolin"
-      }
-    }
+    {"id":"w8106732","name":"Wilanów Palace","names":{"zh":"维拉诺夫宫","es":"Palacio de Wilanów","fr":"Palais de Wilanów","ja":"ヴィラヌフ宮殿","de":"Wilanów-Palast","pt":"Palácio Wilanów","it":"Palazzo di Wilanów","ko":"빌라노우궁","hi":"विलानुव महल","pl":"Zespół pałacowy w Wilanowie","ru":"Вилянувский дворец","he":"ארמון וילאנוב","fi":"Wilanówin palatsi","id":"Istana Wilanów","tr":"Wilanów Sarayı","vi":"Cung điện Wilanów"}},
+    {"id":"w62343341","name":"Temple of Divine Providence","names":{"zh":"天佑国家圣殿","fr":"Temple de la Divine Providence","ja":"神の恵みの神殿","de":"Tempel der Göttlichen Vorsehung","pl":"Świątynia Opatrzności Bożej w Warszawie","ru":"Храм Провидения Божия"}},
+    {"id":"w63060518","name":"St. Anne's Church","names":{"pl":"Kościół św. Anny"}},
+    {"id":"w117590389","name":"St. Catherine's Church","names":{"de":"Katharinenkirche","pl":"Kościół św. Katarzyny w Warszawie"}},
+    {"id":"w96580389","name":"Natolin Palace","wikidata":"Q452316","names":{"zh":"納托林","fr":"Natolin","ja":"ナトリン","de":"Potocki-Palast","it":"Natolin","pl":"Zespół pałacowo-parkowy w Natolinie","ru":"Натолинский парк","vi":"Natolin"}}
   ],
   "sources": [
     {
