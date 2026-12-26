@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { FRAME, figure, palace } from "./wilanow-palace.mjs";
 import { church, mausoleum, orangery, outbuildings, paths, pavilion } from "./wilanow-park.mjs";
+import { temple } from "./wilanow-temple.mjs";
 import { gardener, sides, terrace } from "./wilanow-gardens.mjs";
 import { grounds } from "./grounds.mjs";
 import { box } from "./masonry.mjs";
@@ -78,6 +79,7 @@ const ALL = {
   "wilanow-mausoleum": { make: () => mausoleum(model, place, FRAME.turn), simple: true, name: "Potocki Mausoleum", building: "w313004871", source: ART("wilanow"), notes: `Outline from OpenStreetMap, height from GUGiK's open surface model. The Gothic carving and the lions are simplified. ${COLORS}` },
   "wilanow-pavilion": { make: () => pavilion(model, place, FRAME.turn, D), name: "Chinese Pavilion", building: "w352829004", replaces: ["w848539509"], source: ART("wilanow"), notes: `Plans from OpenStreetMap. Trees hide the pavilion from the laser scan, so its height is estimated from photos. The brick pump house, the flood column and a few statues stand in the same model. ${COLORS}` },
   "wilanow-outbuildings": { make: () => outbuildings(model, place, FRAME.turn), simple: true, name: "Guard house, kitchen house and sculpture pavilion", building: "w111646527", replaces: ["w111646527", "w111646529", "w352833048"], source: ART("wilanow"), notes: `Outlines from OpenStreetMap, roof heights from GUGiK's open roof shapes. Windows are estimated. ${COLORS}` },
+  "wilanow-temple": { make: () => { const [m, light] = [false, true].map((far) => temple(model, far)); return { m, light }; }, name: "Temple of Divine Providence", building: "w62343341", source: SELF, notes: `Heights and the dome's curve measured from GUGiK's open surface model, plan from it and OpenStreetMap. The number of fins, and where each one ends, is estimated. Windows and doors are simplified. ${COLORS}` },
 };
 const chosen = process.argv.slice(2);
 for (const [id, o] of Object.entries(ALL)) if (!chosen.length || chosen.includes(id)) await install(id, o);
