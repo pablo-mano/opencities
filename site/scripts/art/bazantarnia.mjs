@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { grounds } from "./grounds.mjs";
 import { box, grow, sides } from "./masonry.mjs";
-import { egg, join, mesh, rod } from "./sculpt.mjs";
+import { egg, mesh } from "./sculpt.mjs";
 
 const { PI, cos, sin, min, max, abs, hypot, round, floor } = Math, folder = new URL("../../../places/pl/ursynow/", import.meta.url).pathname, { model, ground, install, CENTER, KX, KY } = grounds(folder);
 const SELF = "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/bazantarnia.mjs", COLORS = "Colors and small details are estimated from openly licensed photos on Wikimedia Commons.";
@@ -14,7 +14,7 @@ const deg = (a) => (a * PI) / 180, near = (make) => () => { const [m, light] = [
 /** The church's own directions: its middle dome, and the way it is turned. x is to the right of someone who stands inside and looks at the doors' side from above, n is toward the doors. */
 const AT = [2103, -907], TURN = deg(28.2);
 
-const WHITE = "paint #f1efe8", ROOF = "roof #8e3733", EDGE = "roof #5b2a2c", AMBER = "glass #85642f", BLUE = "glass #4d6379", DARK = "copper #4b4540", BAR = "metal #3b322c", BEIGE = "paint #d9bf8a", DOOR = "wood #a9682f", PLINTH = "stone #75423f", STEP = "stone #b9b6ae", BRONZE = "metal #3d3029", BROWN = "copper #6e5a47";
+const WHITE = "paint #f1efe8", ROOF = "roof #8e3733", EDGE = "roof #5b2a2c", AMBER = "glass #85642f", BLUE = "glass #4d6379", DARK = "copper #4b4540", BAR = "metal #3b322c", BEIGE = "paint #d9bf8a", DOOR = "wood #a9682f", PLINTH = "stone #75423f", STEP = "stone #b9b6ae", BROWN = "copper #6e5a47";
 
 /** Tools for a building drawn in the church's directions. */
 function yard(far) {
@@ -58,12 +58,6 @@ function yard(far) {
 }
 const EAST = (x) => ({ at: (u, y, d = 0) => [x + d, y, -u] }), WEST = (x) => ({ at: (u, y, d = 0) => [x - d, y, u] }), NORTH = (n) => ({ at: (u, y, d = 0) => [-u, y, -n - d] }), SOUTH = (n) => ({ at: (u, y, d = 0) => [u, y, d - n] });
 const kept = new Map(), once = (id, f) => { if (!kept.has(id)) kept.set(id, f()); return kept.get(id); };
-/** Christ with open hands. 1.8 m tall. He looks along x. */
-const christ = () => once("christ", () => mesh((x, y, z) => {
-  let d = egg(x, y - 0.35, z, 0.27, 0.75, 0.31); d = join(d, egg(x, y - 1.12, z, 0.19, 0.38, 0.26), 0.12); d = join(d, egg(x + 0.02, y - 1.65, z, 0.115, 0.15, 0.1), 0.05); d = join(d, egg(x - 0.05, y - 1.55, z, 0.1, 0.2, 0.13), 0.05);
-  for (const w of [-1, 1]) { d = join(d, rod(x, y, z, [0, 1.36, 0.22 * w], [0.1, 1.05, 0.38 * w], 0.1, 0.09), 0.06); d = join(d, rod(x, y, z, [0.1, 1.05, 0.38 * w], [0.34, 0.92, 0.44 * w], 0.08, 0.045), 0.05); }
-  return max(d, -y);
-}, [-0.4, -0.05, -0.7, 0.55, 2.5, 0.7], 0.06));
 
 // ---- the church
 function church(far) {
@@ -130,7 +124,6 @@ function church(far) {
   if (!far) for (const [u, a, b] of [[-2.6, "paint #3f63a8", "gold #c79a3e"], [2.6, "paint #b8343a", "gold #c79a3e"]]) { k.block("wood #a9682f", NORTH(36.3), u - 0.5, u + 0.5, 4.45, 5.35, 0, 0.12); k.pane(WHITE, NORTH(36.3), u - 0.4, u + 0.4, 4.55, 5.25, 0.13); k.pane(a, NORTH(36.3), u - 0.24, u + 0.24, 4.62, 5.02, 0.14); k.pane(b, NORTH(36.3), u - 0.12, u + 0.12, 5.04, 5.2, 0.14); }
   for (let i = 0; i < 4; i++) s.skin(i ? STEP : "stone #a9a59c", [i ? up - 0.15 * i - 0.15 : DEEP, up - 0.15 * i].map((y) => box(-14.2, 14.2, 27.9, 39.2 + i * 0.42).map(([x, n]) => [x, y, -n]))); s.skin(STEP, [DEEP, 0.12].map((y) => box(-14.2, 14.2, 27.9, 40.4).map(([x, n]) => [x, y, -n])));
   if (!far) for (const x of [-9.7, -4, 4, 9.7]) { s.box("stone #a7a59f", x, -38.4, 1.7, 0.6, up, up + 0.65); s.box("plain #5b7a35", x, -38.4, 1.5, 0.45, up + 0.65, up + 0.95); }
-  s.box("stone #8d8a84", 0, -34, 1.1, 1.1, 6, 7.3); if (far) k.turned(BRONZE, 0, 34, [[0.6, 7.3], [0.5, 9.6], [0.1, 10.9]], 6); else t.m.body(BRONZE, christ(), [0, 34], 7.3, PI / 2, 1.95);
   // The four domes.
   t.dome(0.1, 0.6, 11, 16, [[12.15, 31], [12.2, 31.3], [11.2, 31.95], [10, 33.1], [9, 34.5], [8, 35.65], [7, 36.6], [6, 37.45], [4.6, 38.35], [3, 38.95], [1.65, 39.2]], [1.65, 43.5, 2.25], [50.6, 56.8, 3, 0.34], 60);
   k.turned(DARK, 0.1, 0.6, [[2.2, 43.7], [1.75, 44.4], [1.2, 46.8], [0.75, 49], [0.42, 50.9]], far ? 8 : 20); if (!far) k.turned(DARK, 0.1, 0.6, [[0.42, 50.8], [0.75, 50.9], [0.75, 51.05], [0.3, 51.1]], 12);
@@ -356,7 +349,7 @@ function square() {
 
 const PARK = "Outlines of paths, playgrounds, pitches and hedges, and where the benches stand, come from OpenStreetMap. Beds, walls, lamps and small things are placed on GUGiK's open aerial photo. Play equipment is simplified, and its height is estimated. Modern sculptures are left out.";
 const ALL = {
-  "ursynow-ladislaus-church": { make: near(church), name: "Church of Blessed Ladislaus of Gielniów", building: "w96577299", notes: `Outline from OpenStreetMap. Heights of the walls, the roofs and the four domes measured from GUGiK's open surface model and roof shapes. How many windows the main dome has, and where they stand at the back, is estimated. The statue is a simple shape. ${COLORS}` },
+  "ursynow-ladislaus-church": { make: near(church), name: "Church of Blessed Ladislaus of Gielniów", building: "w96577299", notes: `Outline from OpenStreetMap. Heights of the walls, the roofs and the four domes measured from GUGiK's open surface model and roof shapes. How many windows the main dome has, and where they stand at the back, is estimated. The modern statue over the porch is left out, because its sculptor may still hold the rights. ${COLORS}` },
   "ursynow-ladislaus-belfry": { make: near(belfry), name: "Bell tower of the Church of Blessed Ladislaus", building: "w813709167", notes: `Its middle, width and heights are measured from GUGiK's open surface model, because OpenStreetMap's outline takes in what stands beside it. The bell's width is the published one, and its frame is simplified. ${COLORS}` },
   "ursynow-ladislaus-parish": { make: near(parish), name: "Parish house of Blessed Ladislaus", building: "w321796527", notes: `Outline from OpenStreetMap, heights from GUGiK's open surface model. How many windows there are is estimated. ${COLORS}` },
   "ursynow-ladislaus-hall": { make: near(hall), simple: true, name: "Funeral home of the parish", building: "w321797001", notes: `Outline from OpenStreetMap, heights of the roofs from GUGiK's open surface model. Windows are estimated. ${COLORS}` },

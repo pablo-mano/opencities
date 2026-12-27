@@ -81,15 +81,6 @@ function land(m, far) {
 /** A place on the map for an animal that looks along `face` (counterclockwise from east): x forward, y up, z to its left. */
 const stands = (t, [x, n], face, lift = 0, size = 1) => { const [, y] = t.up([x, n]), c = cos(face), d = sin(face); return (a, b, e = 0) => [x + (a * c - e * d) * size, y + lift + b * size, -(n + (a * d + e * c) * size)]; };
 
-function horse(t, name, spot, face, lift) {
-  const at = stands(t, spot, face, lift), L = (p, n) => t.limb(name, at, p, n);
-  L([[-0.95, 1.22, 0, 0.12], [-0.8, 1.27, 0, 0.3], [-0.4, 1.23, 0, 0.35], [0.1, 1.19, 0, 0.36], [0.5, 1.25, 0, 0.35], [0.78, 1.3, 0, 0.22], [0.86, 1.3, 0, 0.06]], 12);
-  L([[0.55, 1.34, 0, 0.27], [0.82, 1.62, 0, 0.19], [1.02, 1.95, 0, 0.14], [1.1, 2.1, 0, 0.12]], 10); L([[1.02, 2.12, 0, 0.1], [1.16, 2.1, 0, 0.14], [1.36, 1.92, 0, 0.1], [1.54, 1.74, 0, 0.085], [1.6, 1.69, 0, 0.05]], 9);
-  for (const z of [-0.07, 0.07]) L([[1.05, 2.15, z, 0.045], [1.07, 2.32, z, 0.01]], 5);
-  for (const [x, z, back] of [[0.56, 0.17, 0], [0.62, -0.17, 0], [-0.75, 0.19, 1], [-0.66, -0.19, 1]]) L(back ? [[x, 1.2, z, 0.23], [x + 0.04, 0.85, z, 0.13], [x - 0.12, 0.58, z, 0.075], [x - 0.08, 0.2, z, 0.05], [x - 0.04, 0.08, z, 0.055], [x, 0, z, 0.075]] : [[x, 1.15, z, 0.16], [x, 0.8, z, 0.095], [x + 0.02, 0.55, z, 0.065], [x, 0.2, z, 0.045], [x + 0.03, 0.08, z, 0.055], [x + 0.06, 0, z, 0.07]], 7);
-  L([[-0.98, 1.38, 0, 0.05], [-1.12, 1.25, 0, 0.08], [-1.16, 0.9, 0, 0.09], [-1.12, 0.55, 0, 0.02]], 6);
-}
-
 /** The griffins of Natolin: a sitting lion's body with an eagle's head and raised wings. */
 function griffin(t, spot, face, lift, size = 1) {
   const G = "stone #8d867a", at = stands(t, spot, face, lift, size), L = (p, n) => t.limb(G, at, p, n);
@@ -168,11 +159,10 @@ export function around({ model, builder, DATA, SEA, DEEP, GLASS, WHITE, faces: {
     for (const y of [1427, 1421.5, 1416, 1402, 1396, 1384, 1378.5, 1373]) { const p = [y > 1410 ? -1756 : -1753, y], h = y0(p); for (const [a, b] of [[-2, -2], [2, -2], [2, 2], [-2, 2]]) s.bar(frame, [p[0] + a, h, -p[1] - b], [p[0] + a, h + 2.4, -p[1] - b], 0.08); k.square("paint #f5f5f2", p[0], p[1], [[2.4, h + 2.3], [2.4, h + 2.5], [0.1, h + 3.7]]); }
     if (!far) for (let x = -1747; x < -1739; x += 2.6) for (let y = 1373; y < 1429; y += 2.8) if ((y < 1386 || y > 1392) && (y < 1404 || y > 1410)) { const h = y0([x, y]); s.box("wood #b99a72", x, -y, 1.2, 0.8, h + 0.7, h + 0.76); s.box(IRON, x, -y, 0.08, 0.08, h, h + 0.7); for (const v of [-0.75, 0.75]) s.box("wood #a88a64", x, -y - v, 1.2, 0.3, h + 0.42, h + 0.47); }
 
-    // The horseshoe between two painted horses.
+    // The horseshoe. The two painted horses beside it are left out, because their makers may still hold the rights.
     const GATE = [-1772.4, 1469.2], gh = y0(GATE), f = { at: (u, y, d = 0) => [GATE[0] - d, gh + 0.45 + y, -GATE[1] + u] }, shoe = (r, w) => { const line = [], n = far ? 14 : 28; for (let i = 0; i <= n; i++) { const a = -0.98 + ((PI + 1.96) * i) / n; line.push([r * cos(a) * 0.86, 2.35 + r * sin(a)]); } return [line, line.map(([u, y], i) => { const a = -0.98 + ((PI + 1.96) * i) / n; return [u - w * cos(a) * 0.86, y - w * sin(a)]; })]; };
     const arch = (name, r, w, d0, d1) => { const [a, b] = shoe(r, w); for (let i = 0; i + 1 < a.length; i++) k.slab(name, f, [b[i], a[i], a[i + 1], b[i + 1]], d0, d1); }; arch("plain #46662f", 2.75, 0.45, -0.4, 0.3); arch("paint #f3f2ec", 2.45, 0.62, -0.32, 0.45);
     s.box("ground #5c8a3c", GATE[0], -GATE[1], 2.6, 4.6, gh, gh + 0.45);
-    for (const [v, name, face] of [[6, "paint #2f86d6", 0.25], [-6, "paint #c9202b", PI / 2 - 0.2]]) { const p = [GATE[0] - 0.4, GATE[1] + v]; s.box("ground #5c8a3c", p[0], -p[1], v > 0 ? 3 : 1.4, v > 0 ? 1.4 : 3, y0(p), y0(p) + 0.16); horse(t, name, p, v > 0 ? 0 : PI / 2, 0.16); }
 
     // The paddock, where the horses are shown before a race, with steps to stand on.
     const PADDOCK = [[-1791.8, 1365.8], [-1792, 1391.7], [-1792.3, 1418.3], [-1792.7, 1454.5], [-1793.4, 1461.9], [-1795.2, 1467.6], [-1799.7, 1474.2], [-1805.6, 1479.3], [-1812.2, 1482.2], [-1819.9, 1483.4], [-1828, 1482.6], [-1832.5, 1480.8], [-1836.4, 1478.7], [-1839.8, 1476.1], [-1841.9, 1473.2], [-1843.2, 1468.5], [-1843.8, 1464.4], [-1844.6, 1451.9], [-1844.4, 1425.8], [-1849.4, 1425.7], [-1850.5, 1406.9], [-1845.7, 1368.8], [-1819.4, 1365.3]];
