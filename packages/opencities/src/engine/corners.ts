@@ -91,10 +91,11 @@ export function compact(g: THREE.BufferGeometry) {
     const x = normal[i * 3], y = normal[i * 3 + 1], z = normal[i * 3 + 2], one = 1 / (Math.abs(x) + Math.abs(y) + Math.abs(z) || 1);
     let u = x * one, v = z * one;
     if (y < 0) [u, v] = [(1 - Math.abs(v)) * (u < 0 ? -1 : 1), (1 - Math.abs(u)) * (v < 0 ? -1 : 1)];
-    face[i * 4] = Math.round(u * 32767) + 32767;
+    // Every seed is a whole number of half hundredths below 100, but for a hair where a building's number is very large. Only relations on the map have the half, which goes beside the first number of the direction.
+    const seed = Math.round(about[i * 4] * 200);
+    face[i * 4] = (Math.round(u * 16383) + 16383) * 2 + (seed & 1);
     face[i * 4 + 1] = (Math.round(v * 4095) + 4095) * 8 + about[i * 4 + 2];
-    // Every seed is a whole number of hundredths below 100, but for a hair where a building's number is very large.
-    face[i * 4 + 2] = Math.round(about[i * 4] * 100) * 4 + about[i * 4 + 1];
+    face[i * 4 + 2] = (seed >> 1) * 4 + about[i * 4 + 1];
     face[i * 4 + 3] = Math.max(0, Math.min(65535, Math.round((wall[i * 2 + 1] + BELOW) * STEP)));
   }
   g.deleteAttribute("normal");

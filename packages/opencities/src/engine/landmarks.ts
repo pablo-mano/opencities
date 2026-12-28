@@ -22,7 +22,8 @@ export function landmarkGeometry(tapers: Taper[], beams: Beam3[], ground: Ground
     all.end();
   };
   tapers.forEach(({ color, levels }, index) => {
-    const rgb = new THREE.Color(color).toArray(), top = levels.at(-1)![0] / 2, about = [11 + index, 0, FACADE.glass, top];
+    // The seed starts over after 153 towers, because `compact` has room for seeds below 164.
+    const rgb = new THREE.Color(color).toArray(), top = levels.at(-1)![0] / 2, about = [11 + (index % 153), 0, FACADE.glass, top];
     const foot = ground(levels[0][1] / 2, -levels[0][2] / 2), count = (levels[0].length - 1) / 2;
     const at = (level: number, i: number) => { const l = levels[level], k = (i % count) * 2; return new THREE.Vector3(l[k + 1] / 2, l[0] / 2 + foot, -l[k + 2] / 2); };
     const middle = levels[0].slice(1).reduce((m, v, i) => (i % 2 ? m.setZ(m.z - v / 2 / count) : m.setX(m.x + v / 2 / count)), new THREE.Vector3());

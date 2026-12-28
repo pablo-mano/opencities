@@ -5,7 +5,9 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildingGeometry } from "../src/engine/build.ts";
 import { compact } from "../src/engine/corners.ts";
+import { CONTRIBUTED } from "../src/engine/data.ts";
 import { decksOf, groundOf } from "../src/engine/hills.ts";
+import { landmarkGeometry } from "../src/engine/landmarks.ts";
 import { modelGeometry } from "../src/engine/models.ts";
 import { partGeometry, pitched } from "../src/engine/parts.ts";
 import { solidsOf } from "../src/engine/pick.ts";
@@ -43,16 +45,18 @@ for (const id of ["us/hanover", "us/scottsdale"]) test(`squares of ${id} hold ex
   assert.deepEqual(spell([...rows.values()].flatMap((r) => solidsOf(listed(r), ground, true))), spell(solidsOf(data, ground, true)));
 });
 
-test("smaller numbers keep positions and what picks a wall's look exact", () => {
-  const ring = [0, 0, 40, 0, 40, 30, 0, 30], make = () => partGeometry([[60, 0, 3, 8, 0, 1, "#a2553f", "", 7, "w1", ...ring]], () => 2, () => 0), a = make(), b = compact(make());
+// Château Frontenac is a relation on the map, so its seed ends in half a hundredth. A seed that counts narrowing towers must fit too, however many there are.
+const ring = [0, 0, 40, 0, 40, 30, 0, 30], drawn = (group, id) => () => partGeometry([[60, 0, 3, 8, 0, 1, "#a2553f", "", group, id, ...ring]], () => 2, () => 0);
+for (const [what, make] of [["a plain building", drawn(7, "w1")], ["Château Frontenac", drawn(CONTRIBUTED + 32580.5, "r32580")], ["170 narrowing towers", () => landmarkGeometry(Array.from({ length: 170 }, () => ({ color: "#cccccc", levels: [[0, ...ring], [200, ...ring]] })), [], () => 0)]]) test(`smaller numbers keep positions and what picks a wall's look exact: ${what}`, () => {
+  const a = make(), b = compact(make());
   assert.deepEqual(b.attributes.position.array, a.attributes.position.array);
   for (let i = 0; i < a.attributes.position.count; i++) {
     // The same steps as in `buildingVertex`.
     const [seed, kind, facade, tall] = a.attributes.aBuild.array.subarray(i * 4), [bay, up] = a.attributes.aWall.array.subarray(i * 2), [east, south, own, high] = b.attributes.aFace.array.subarray(i * 4);
     assert.deepEqual([...b.attributes.aSpan.array.subarray(i * 2, i * 2 + 2)], [bay, tall]);
-    assert.deepEqual([Math.fround(Math.floor(own / 4) / 100), own % 4, south % 8], [seed, kind, facade]);
+    assert.deepEqual([Math.fround((Math.floor(own / 4) * 2 + east % 2) / 200), own % 4, south % 8], [seed, kind, facade]);
     assert.ok(Math.abs(high / 32 - 256 - up) <= 1 / 64);
-    const x = east / 32767 - 1, z = Math.floor(south / 8) / 4095 - 1, y = 1 - Math.abs(x) - Math.abs(z), under = Math.max(-y, 0), way = [x + (x < 0 ? under : -under), y, z + (z < 0 ? under : -under)], long = Math.hypot(...way);
+    const x = Math.floor(east / 2) / 16383 - 1, z = Math.floor(south / 8) / 4095 - 1, y = 1 - Math.abs(x) - Math.abs(z), under = Math.max(-y, 0), way = [x + (x < 0 ? under : -under), y, z + (z < 0 ? under : -under)], long = Math.hypot(...way);
     for (let k = 0; k < 3; k++) {
       assert.ok(Math.abs(way[k] / long - a.attributes.normal.array[i * 3 + k]) < 4e-4);
       if (a.attributes.aPaint.array[i * 3] >= 0) assert.ok(Math.abs(b.attributes.aPaint.array[i * 4 + k] / 255 - a.attributes.aPaint.array[i * 3 + k]) < 1e-6);
