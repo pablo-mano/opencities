@@ -74,21 +74,34 @@ export function cornersOf(layout: Record<string, number>, back = 4) {
   };
 }
 
-/** The same shape in smaller numbers: 36 bytes a corner instead of 48, or 40 instead of 60 with paint. Positions, and what picks a wall's colors and windows, stay exact. `buildingVertex` in `shaders.ts` reads it. */
+/** Heights along a wall are kept in steps of 1/32 m, from 256 m below its foot to 1,792 m above. Half meters stay exact. */
+const STEP = 32, BELOW = 256;
+
+/**
+ * The same shape in smaller numbers: 28 bytes a corner instead of 48, or 32 instead of 60 with paint. `buildingVertex` in `shaders.ts` reads it.
+ * Positions, and what picks a wall's colors and windows, stay exact. Which way it faces is within 0.03 degrees, and how high a spot on a wall is, within 2 cm.
+ */
 export function compact(g: THREE.BufferGeometry) {
-  const count = g.attributes.position.count, normal = g.attributes.normal.array, about = g.attributes.aBuild.array, paint = g.attributes.aPaint?.array, order = g.index!.array;
-  // Which way a wall faces, with its kind of wall and how much is known about it in the fourth number.
-  const turn = new Int16Array(count * 4), low = new Float32Array(count * 2);
+  const count = g.attributes.position.count, normal = g.attributes.normal.array, wall = g.attributes.aWall.array, about = g.attributes.aBuild.array, paint = g.attributes.aPaint?.array, order = g.index!.array;
+  const span = new Float32Array(count * 2), face = new Uint16Array(count * 4);
   for (let i = 0; i < count; i++) {
-    for (let k = 0; k < 3; k++) turn[i * 4 + k] = Math.round(normal[i * 3 + k] * 32767);
-    turn[i * 4 + 3] = about[i * 4 + 1] * 8 + about[i * 4 + 2];
-    low[i * 2] = about[i * 4];
-    low[i * 2 + 1] = about[i * 4 + 3];
+    span[i * 2] = wall[i * 2];
+    span[i * 2 + 1] = about[i * 4 + 3];
+    // A direction is a spot on an eight-sided ball that is folded flat, with straight up in the middle.
+    const x = normal[i * 3], y = normal[i * 3 + 1], z = normal[i * 3 + 2], one = 1 / (Math.abs(x) + Math.abs(y) + Math.abs(z) || 1);
+    let u = x * one, v = z * one;
+    if (y < 0) [u, v] = [(1 - Math.abs(v)) * (u < 0 ? -1 : 1), (1 - Math.abs(u)) * (v < 0 ? -1 : 1)];
+    face[i * 4] = Math.round(u * 32767) + 32767;
+    face[i * 4 + 1] = (Math.round(v * 4095) + 4095) * 8 + about[i * 4 + 2];
+    // Every seed is a whole number of hundredths below 100, but for a hair where a building's number is very large.
+    face[i * 4 + 2] = Math.round(about[i * 4] * 100) * 4 + about[i * 4 + 1];
+    face[i * 4 + 3] = Math.max(0, Math.min(65535, Math.round((wall[i * 2 + 1] + BELOW) * STEP)));
   }
   g.deleteAttribute("normal");
   g.deleteAttribute("aBuild");
-  g.setAttribute("aTurn", new THREE.BufferAttribute(turn, 4, true));
-  g.setAttribute("aLow", new THREE.BufferAttribute(low, 2));
+  g.deleteAttribute("aWall");
+  g.setAttribute("aSpan", new THREE.BufferAttribute(span, 2));
+  g.setAttribute("aFace", new THREE.BufferAttribute(face, 4));
   if (paint) {
     const own = new Uint8Array(count * 4);
     for (let i = 0; i < count; i++) if (paint[i * 3] >= 0) { for (let k = 0; k < 3; k++) own[i * 4 + k] = Math.round(paint[i * 3 + k] * 255); own[i * 4 + 3] = 255; }

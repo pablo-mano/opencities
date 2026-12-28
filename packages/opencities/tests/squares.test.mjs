@@ -46,12 +46,15 @@ for (const id of ["us/hanover", "us/scottsdale"]) test(`squares of ${id} hold ex
 test("smaller numbers keep positions and what picks a wall's look exact", () => {
   const ring = [0, 0, 40, 0, 40, 30, 0, 30], make = () => partGeometry([[60, 0, 3, 8, 0, 1, "#a2553f", "", 7, "w1", ...ring]], () => 2, () => 0), a = make(), b = compact(make());
   assert.deepEqual(b.attributes.position.array, a.attributes.position.array);
-  assert.deepEqual(b.attributes.aWall.array, a.attributes.aWall.array);
   for (let i = 0; i < a.attributes.position.count; i++) {
-    const [seed, kind, facade, tall] = a.attributes.aBuild.array.subarray(i * 4), both = b.attributes.aTurn.array[i * 4 + 3];
-    assert.deepEqual([b.attributes.aLow.array[i * 2], Math.floor(both / 8), both % 8, b.attributes.aLow.array[i * 2 + 1]], [seed, kind, facade, tall]);
+    // The same steps as in `buildingVertex`.
+    const [seed, kind, facade, tall] = a.attributes.aBuild.array.subarray(i * 4), [bay, up] = a.attributes.aWall.array.subarray(i * 2), [east, south, own, high] = b.attributes.aFace.array.subarray(i * 4);
+    assert.deepEqual([...b.attributes.aSpan.array.subarray(i * 2, i * 2 + 2)], [bay, tall]);
+    assert.deepEqual([Math.fround(Math.floor(own / 4) / 100), own % 4, south % 8], [seed, kind, facade]);
+    assert.ok(Math.abs(high / 32 - 256 - up) <= 1 / 64);
+    const x = east / 32767 - 1, z = Math.floor(south / 8) / 4095 - 1, y = 1 - Math.abs(x) - Math.abs(z), under = Math.max(-y, 0), way = [x + (x < 0 ? under : -under), y, z + (z < 0 ? under : -under)], long = Math.hypot(...way);
     for (let k = 0; k < 3; k++) {
-      assert.ok(Math.abs(b.attributes.aTurn.array[i * 4 + k] / 32767 - a.attributes.normal.array[i * 3 + k]) < 1e-4);
+      assert.ok(Math.abs(way[k] / long - a.attributes.normal.array[i * 3 + k]) < 4e-4);
       if (a.attributes.aPaint.array[i * 3] >= 0) assert.ok(Math.abs(b.attributes.aPaint.array[i * 4 + k] / 255 - a.attributes.aPaint.array[i * 3 + k]) < 1e-6);
       else assert.equal(b.attributes.aPaint.array[i * 4 + 3], 0);
     }
@@ -97,5 +100,5 @@ test("squares in view come first, and one that fails doesn't stop the others", a
 
 test("the check knows how much graphics memory a place takes", () => {
   const mb = weightOfPlace(fileURLToPath(new URL("../../../places/us/hanover", import.meta.url))) / 1e6;
-  assert.ok(mb > 3 && mb < 6, `${mb} MB`);
+  assert.ok(mb > 2 && mb < 5, `${mb} MB`);
 });

@@ -8,11 +8,15 @@ const MAX_FINE = 9;
 type Bounds = { x0: number; z0: number; x1: number; z1: number };
 type Point = { x: number; z: number };
 
-const geometryOf = (positions: Float32Array, normals: Float32Array, indices: Uint16Array | Uint32Array) =>
-  new THREE.BufferGeometry()
+/** Which way the ground faces is kept in 8 bytes instead of 12. The fourth number is only there because graphics chips read four at a time. */
+const geometryOf = (positions: Float32Array, normals: Float32Array, indices: Uint16Array | Uint32Array) => {
+  const small = new Int16Array((normals.length / 3) * 4);
+  for (let i = 0, j = 0; i < normals.length; i += 3, j += 4) for (let k = 0; k < 3; k++) small[j + k] = Math.round(normals[i + k] * 32767);
+  return new THREE.BufferGeometry()
     .setAttribute("position", new THREE.BufferAttribute(positions, 3))
-    .setAttribute("normal", new THREE.BufferAttribute(normals, 3))
+    .setAttribute("normal", new THREE.BufferAttribute(small, 4, true))
     .setIndex(new THREE.BufferAttribute(indices, 1));
+};
 
 export function terrainGrid({ half, across, fine }: Hills, heights: Float32Array, finer?: Map<number, Float32Array>) {
   const last = across - 1, cell = (2 * half) / last;

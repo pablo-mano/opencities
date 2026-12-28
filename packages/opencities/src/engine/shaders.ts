@@ -124,16 +124,26 @@ export const sunlight = /* glsl */ `
 `;
 
 export const buildingVertex = /* glsl */ `
-  attribute vec2 aWall; // window bays along the wall, meters up (up is -1 on roofs)
-  attribute vec4 aTurn; attribute vec2 aLow; // which way it faces, with what is known (0 to 3) and the facade in one number, then seed and height in meters
+  // compact() in corners.ts writes these. aSpan: window bays along the wall, and the building's height in meters.
+  // aFace: which way it faces in two numbers, the second with the facade, then the seed with what is known (0 to 3), and meters up (-1 on roofs).
+  attribute vec2 aSpan; attribute vec4 aFace;
   #ifdef PAINT
   attribute vec4 aPaint; flat varying vec3 vPaint; // its real color, or below 0 when nobody recorded one, which the fourth number of aPaint says
   #endif
   varying vec2 vWall; flat varying vec4 vBuild; varying vec3 vNormal2; varying vec3 vPos; varying float vDist;
+  // A whole number below 16,384 divided by 100, to the last bit. Graphics chips round a plain division as they like, and hash() would then pick other colors.
+  float hundredths(uint n) {
+    if (n == 0u) return 0.0;
+    int e = (floatBitsToInt(float(n)) >> 23) - 127, s = (n << (14 - e)) < 25600u ? 30 - e : 29 - e;
+    return uintBitsToFloat((uint(149 - s) << 23) + ((n << s) + 50u) / 100u);
+  }
   void main() {
-    vWall = aWall; vPos = position;
-    float both = floor(aTurn.w * 32767.0 + 0.5), known = floor(both / 8.0);
-    vBuild = vec4(aLow.x, known, both - known * 8.0, aLow.y); vNormal2 = aTurn.xyz;
+    float turn = floor(aFace.y / 8.0), seed = floor(aFace.z / 4.0);
+    vWall = vec2(aSpan.x, aFace.w / 32.0 - 256.0); vPos = position;
+    vBuild = vec4(hundredths(uint(seed)), aFace.z - seed * 4.0, aFace.y - turn * 8.0, aSpan.y);
+    vec2 flatOut = vec2(aFace.x / 32767.0, turn / 4095.0) - 1.0;
+    float up = 1.0 - abs(flatOut.x) - abs(flatOut.y), under = max(-up, 0.0);
+    vNormal2 = normalize(vec3(flatOut.x + (flatOut.x < 0.0 ? under : -under), up, flatOut.y + (flatOut.y < 0.0 ? under : -under)));
     #ifdef PAINT
     vPaint = aPaint.a > 0.5 ? aPaint.rgb : vec3(-1.0);
     #endif

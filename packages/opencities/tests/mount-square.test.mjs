@@ -53,7 +53,7 @@ test("mounts the same flat pieces as the square steps and counts compact geometr
   assert.equal(solids.length, 3);
   assert.equal(meshes.length, 6);
   assert.equal(square.bytes, solids.reduce((sum, mesh) => sum + shapeBytes(mesh.geometry), 0));
-  assert.ok(solids.every(mesh => mesh.geometry.attributes.aTurn && mesh.geometry.index.array instanceof Uint16Array));
+  assert.ok(solids.every(mesh => mesh.geometry.attributes.aFace && mesh.geometry.index.array instanceof Uint16Array));
   assert.deepEqual(city.pieces().map(p => p.corners()), old.pieces().map(p => p.corners()));
 
   const geometries = [...new Set(meshes.map(m => m.geometry))].map(observeDisposal);
