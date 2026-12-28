@@ -2,11 +2,14 @@ import * as THREE from "three";
 import type { SceneData } from "./build.ts";
 import { pairs } from "./facades.ts";
 import { fenceOf, FENCE_HEIGHT } from "./fence.mjs";
-import type { Landmark } from "./data.ts";
+import { CONTRIBUTED, type Landmark } from "./data.ts";
+import { ROOF, type Part } from "./parts.ts";
+import type { Rows } from "./squares.ts";
 import { footing, type Ground } from "./hills.ts";
 
 /** An upright solid standing in for a building, for finding what someone tapped. */
-export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** A construction site, or its fence at street level. */ site?: boolean; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean; /** Ways through it at street level. */ gates?: Gate[]; /** It only dresses the buildings right behind it, such as a row of drawn fronts, so those get the tap. */ front?: boolean; /** The corners of its triangles, when only the shape itself can be tapped. */ shape?: Float32Array };
+export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** Original rows for street trim on ordinary buildings only. */ flat?: Rows["b"][number]; mansard?: { part: Part; group: RoofGroup }; /** A construction site, or its fence at street level. */ site?: boolean; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean; /** Ways through it at street level. */ gates?: Gate[]; /** It only dresses the buildings right behind it, such as a row of drawn fronts, so those get the tap. */ front?: boolean; /** The corners of its triangles, when only the shape itself can be tapped. */ shape?: Float32Array };
+type RoofGroup = { foot: number; sum: number; count: number; height: number };
 /** A straight way through a building, in meters: from a to b, half its width, and the height of its ceiling. */
 export type Gate = { ax: number; az: number; bx: number; bz: number; half: number; top: number };
 
@@ -31,17 +34,40 @@ const hull = (points: THREE.Vector2[]) => {
 };
 
 /** Only buildings with a map id can be tapped. `all` adds the others, which still stop people who walk. */
-export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] {
+export function solidsOf(data: SceneData, ground: Ground, all = false, street?: { flat: Rows["b"]; ordinary: (id: string | 0) => boolean }): Solid[] {
   const out: Solid[] = [];
   const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean, gates?: Gate[], shape?: Float32Array, front?: boolean, site?: boolean) => {
     if ((!id && !all) || ring.length < 3) return;
     const box = new THREE.Box3();
     for (const p of ring) box.expandByPoint(new THREE.Vector3(p.x, low, -p.y));
     box.max.y = high;
-    out.push({ id: id || "", ring, low, high, box, rough, ...(site && { site }), ...(gates && { gates }), ...(shape && { shape }), ...(front && { front }) });
+    const solid: Solid = { id: id || "", ring, low, high, box, rough, ...(site && { site }), ...(gates && { gates }), ...(shape && { shape }), ...(front && { front }) };
+    out.push(solid);
+    return solid;
   };
-  for (const [id, height, ...flat] of data.buildings) { const ring = pairs(flat), { foot, rise } = footing(ground, ring); add(id, ring, foot, foot + rise + height / 2); }
-  for (const p of data.parts ?? []) { const ring = pairs(p.slice(10) as number[]), { foot, rise } = footing(ground, ring); add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2); }
+  for (const [i, [id, height, ...flat]] of data.buildings.entries()) {
+    const ring = pairs(flat), { foot, rise } = footing(ground, ring);
+    const solid = add(id, ring, foot, foot + rise + height / 2);
+    // listed() puts the original flat roofs first, before the ones given a pitched roof.
+    const row = street?.flat[i];
+    if (solid && row && row[0] < (data.joinedFrom ?? Infinity) && street.ordinary(id)) solid.flat = row;
+  }
+  // partGeometry uses the lowest corner and the mean across the whole group, not each collision solid.
+  const groups = new Map<number, RoofGroup>();
+  if (street) for (const p of data.parts ?? []) {
+    if (p[2] === ROOF.mansard && p[8] < CONTRIBUTED && street.ordinary(p[9])) groups.set(p[8], { foot: Infinity, sum: 0, count: 0, height: 0 });
+  }
+  for (const p of data.parts ?? []) {
+    const ring = pairs(p.slice(10) as number[]), { foot, rise } = footing(ground, ring);
+    const solid = add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2);
+    const group = groups.get(p[8]);
+    if (!group) continue;
+    group.foot = Math.min(group.foot, foot);
+    group.sum += (foot + rise) * ring.length;
+    group.count += ring.length;
+    group.height = Math.max(group.height, p[0] / 2);
+    if (solid && p[2] === ROOF.mansard && street?.ordinary(p[9])) solid.mansard = { part: p, group };
+  }
   for (const m of data.models ?? []) {
     if (all && m.site) {
       for (const { count, at, gate } of fenceOf(m.site.map(([x, y]) => [x / 2, y / 2]))) {

@@ -66,8 +66,8 @@ test("Philadelphia square estimates cover their compact graphics data", () => {
   for (const spot of spots) {
     const { b, p, t, m = [] } = rows.get(spot.key);
     const blocks = { ...base, stadiums: [], buildings: b.map(([, ...row]) => row) };
-    const actual = bytes(buildingGeometry(blocks, ground, known, look.glass, b.map(([n]) => n), true))
-      + bytes(partGeometry([...p, ...t], known, ground, look.glass))
+    const actual = bytes(buildingGeometry(blocks, ground, known, look, b.map(([n]) => n), true))
+      + bytes(partGeometry([...p, ...t], known, ground, look))
       + bytes(roads(spot.d ?? [], spot.o ?? []))
       + m.reduce((n, [index, model]) => n + bytes(modelGeometry([model], known, [index])), 0);
     total += actual;

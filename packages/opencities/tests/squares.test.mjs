@@ -33,10 +33,10 @@ const triangles = (list) => {
 for (const id of ["us/hanover", "us/scottsdale"]) test(`squares of ${id} hold exactly what the whole map draws`, () => {
   const data = bare(read(id)), look = lookOf(withLook(fileURLToPath(new URL(`../../../places/${id}`, import.meta.url)), JSON.parse(readFileSync(new URL(`../../../places/${id}/place.json`, import.meta.url), "utf8")))), ground = groundOf(data.hills), known = () => 0, raised = { ground, banks: data.banks ?? (data.posts && []), posts: data.posts };
   const { flat, tiled, numbers } = pitched(data.buildings, look.tiles, numbersOf(data.buildings.length, data.gone)), { base, spots, rows } = cut(data, centerOf(id), look.tiles);
-  const whole = [buildingGeometry({ ...data, buildings: flat }, ground, known, look.glass, numbers), partGeometry([...(data.parts ?? []), ...tiled], known, ground, look.glass), decksOf(data.decks ?? [], look.road, data.deckColors, raised)()];
+  const whole = [buildingGeometry({ ...data, buildings: flat }, ground, known, look, numbers), partGeometry([...(data.parts ?? []), ...tiled], known, ground, look), decksOf(data.decks ?? [], look.road, data.deckColors, raised)()];
   const roads = decksOf(base.decks ?? [], look.road, base.deckColors, raised), pieces = spots.flatMap((s) => {
     const { b, p, t } = rows.get(s.key);
-    return [buildingGeometry({ ...base, stadiums: [], buildings: b.map(([, ...r]) => r) }, ground, known, look.glass, b.map(([n]) => n)), partGeometry([...p, ...t], known, ground, look.glass), roads(s.d ?? [], s.o ?? [])];
+    return [buildingGeometry({ ...base, stadiums: [], buildings: b.map(([, ...r]) => r) }, ground, known, look, b.map(([n]) => n)), partGeometry([...p, ...t], known, ground, look), roads(s.d ?? [], s.o ?? [])];
   });
   assert.ok(spots.length > 1);
   assert.deepEqual(triangles(pieces), triangles(whole));
@@ -45,10 +45,27 @@ for (const id of ["us/hanover", "us/scottsdale"]) test(`squares of ${id} hold ex
   assert.deepEqual(spell([...rows.values()].flatMap((r) => solidsOf(listed(r), ground, true))), spell(solidsOf(data, ground, true)));
 });
 
+test("regional bays fit whole walls without changing contributed buildings or towers", () => {
+  const [london, paris, tokyo] = ["london", "paris", "tokyo"].map((style) => lookOf({ style }));
+  const ring = [0, 0, 120, 0, 120, 20, 0, 20], ground = () => 0;
+  const block = (style, index, kind = 0, height = 24) => buildingGeometry({ buildings: [["w1", height, ...ring]], stadiums: [] }, ground, () => kind, style, [index]);
+  const bays = (g) => g.attributes.aWall.getX(1) - g.attributes.aWall.getX(0);
+  const counts = [london, paris, tokyo].map((style) => bays(block(style, 1)));
+  assert.ok(counts.every(Number.isInteger));
+  assert.ok(counts[0] > counts[1] && counts[1] > counts[2]);
+  assert.notEqual(bays(block(london, 2)), counts[0]);
+  for (const [kind, height] of [[3, 24], [0, 90]]) {
+    assert.deepEqual(block(london, 1, kind, height).attributes.aWall.array, block(tokyo, 1, kind, height).attributes.aWall.array);
+  }
+  const part = (style, kind) => partGeometry([[24, 0, 0, 0, 0, 4, "", "", 1, "w1", ...ring]], () => kind, ground, style).attributes.aWall.array;
+  assert.notDeepEqual(part(london, 0), part(tokyo, 0));
+  assert.deepEqual(part(london, 3), part(tokyo, 3));
+});
+
 // Château Frontenac is a relation on the map, so its seed ends in half a hundredth. A seed that counts narrowing towers must fit too, however many there are.
-const ring = [0, 0, 40, 0, 40, 30, 0, 30], drawn = (group, id) => () => partGeometry([[60, 0, 3, 8, 0, 1, "#a2553f", "", group, id, ...ring]], () => 2, () => 0);
+const ring = [0, 0, 40, 0, 40, 30, 0, 30], drawn = (group, id) => (packed) => partGeometry([[60, 0, 3, 8, 0, 1, "#a2553f", "", group, id, ...ring]], () => 2, () => 0, undefined, [], packed);
 for (const [what, make] of [["a plain building", drawn(7, "w1")], ["Château Frontenac", drawn(CONTRIBUTED + 32580.5, "r32580")], ["170 narrowing towers", () => landmarkGeometry(Array.from({ length: 170 }, () => ({ color: "#cccccc", levels: [[0, ...ring], [200, ...ring]] })), [], () => 0)]]) test(`smaller numbers keep positions and what picks a wall's look exact: ${what}`, () => {
-  const a = make(), b = compact(make());
+  const a = make(), b = compact(make(true)); // sections pack themselves in one pass, and towers leave it to `compact`
   assert.deepEqual(b.attributes.position.array, a.attributes.position.array);
   for (let i = 0; i < a.attributes.position.count; i++) {
     // The same steps as in `buildingVertex`.

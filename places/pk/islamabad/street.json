@@ -1,4 +1,4 @@
-{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-27","timeZone":"Asia/Karachi","raised":{"w707559472":0,"w707559476":0},"buried":["w472380415","w707559482","w707559483"],"shops":[
+{"source":"OpenStreetMap contributors","license":"ODbL","read":"2026-12-28","timeZone":"Asia/Karachi","raised":{"w707559472":0,"w707559476":0},"buried":["w472380415","w707559482","w707559483"],"shops":[
 {"id":"n10017463117","name":"Tahir Khan Restoran (TKR)","kind":"restaurant","at":[33.69521,73.07589]},
 {"id":"n10548574385","name":"Tuscany Courtyard","kind":"restaurant","at":[33.73552,73.07824],"cuisine":"italian;thai","address":"Unit 4, Kohsar Market F-6/3","hours":"Mo-Su 11:00-23:00"},
 {"id":"n10656450781","name":"Chop Chop Wok","kind":"restaurant","at":[33.73062,73.07926],"address":"1 Agha Khan Road","website":"https://www.chopchopwok.pk/","hours":"Su-Th 12:00-00:00; Fr,Sa 12:00-01:00"},

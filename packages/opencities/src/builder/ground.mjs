@@ -188,6 +188,8 @@ export const PHOTOS = {
   jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
   // Only around Kyoto.
   kyoto: { country: "jp", area: KYOTO, fine: true, read: kyotoPhoto, source: KYOTO_PHOTO },
+  // Osaka lies in the same satellite picture, and its aerial photos have the same kind of seams. They run just past the map's south and east edges.
+  osaka: { country: "jp", area: [34.58, 135.36, 34.78, 135.6], fine: true, read: kyotoPhoto, source: KYOTO_PHOTO },
   // Only around Khao Yai National Park, for the rainforest and its grasslands. December 1, 2024 had no clouds, and the grass was still green after the rains. Forest is dark, so the curve is brighter than Everest's.
   th: {
     area: [14.2, 101.2, 14.56, 101.6],

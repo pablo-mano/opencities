@@ -32,6 +32,7 @@ import type { Furniture, streetFurniture } from "./street-furniture.ts";
 import type { SignFile, streetSigns } from "./street-signs.ts";
 import { leavesOf } from "./leaves.ts";
 import { streetsOf } from "./streets.ts";
+import { trimOf } from "./trim.ts";
 import { PACE, type Roam, strideOf } from "./headset.ts";
 import { backOf, EYES, pulled, type Spin, spinFrom, tilted, turned, type View } from "./views.ts";
 
@@ -265,6 +266,7 @@ export async function explorer({ furniture, signs, tunnels = [], pits, city, ren
   // Traffic follows the same lights that people see.
   const met = net.crossings(net.pieces), long = new Map(net.pieces.map((p) => [p.road, p.from + p.long]));
   city.obey({ stops: streetsNow.map((_, i) => (met.has(i) && !city.country ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round, who });
+  const trim = trimOf(city.scene, walls, net, city.look, surface, city.closeUp.small);
   let shops: ReturnType<typeof shopsOf> | null = null, plates: ReturnType<typeof platesOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
   // Signs go up when the list arrives. Without it, the streets work as before.
   const plated = PLATED[id];
@@ -756,6 +758,7 @@ export async function explorer({ furniture, signs, tunnels = [], pits, city, ren
       const coupe = driving && !car!.seat;
       lamp.step(coupe);
       if (roam) {
+        trim.follow(at, contact);
         avatar.group.visible = false;
         others?.step(dt, at, camera, 1);
         bubble.sprite.visible = label.sprite.visible = false;
@@ -774,6 +777,7 @@ export async function explorer({ furniture, signs, tunnels = [], pits, city, ren
         camera.updateProjectionMatrix();
         camera.lookAt(eye.x - bx, eye.y - by, eye.z - bz);
         camera.updateMatrixWorld();
+        trim.follow(camera, contact);
         others?.step(dt, at, camera, driving && !car!.seat ? 1.7 : 1, { x: at.x, y: at.y, z: at.z, turn, air, speed: swift, seats: driving ? car!.seats : undefined, sit: driving ? car!.along ?? car!.sit : undefined }, aboard && { body: avatar, on: aboard.id, seat: aboard.seat });
         // After the others, which place this body on another's ride. Nobody sees themselves.
         avatar.group.visible = false;
@@ -828,13 +832,14 @@ export async function explorer({ furniture, signs, tunnels = [], pits, city, ren
       camera.updateProjectionMatrix();
       camera.lookAt(hit.copy(aim));
       camera.updateMatrixWorld();
+      trim.follow(camera, contact);
       others?.step(dt, at, camera, coupe ? 1.7 : 1, mine, guest);
       head.set(at.x, at.y + Math.max(aboveHead(now), skis?.ball ? skis.ball.radius * 2 + 0.4 : 0), at.z);
       head.y += label.step(head, eye, away > 1.5, fits(camera));
       bubble.step(dt, head, eye);
       return aim;
     },
-    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.dispose(); avatar.dispose(); car?.dispose(); leaves.dispose(); streets.dispose(); garden?.dispose(); posts.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); },
+    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.dispose(); avatar.dispose(); car?.dispose(); leaves.dispose(); streets.dispose(); garden?.dispose(); trim.dispose(); posts.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); },
   };
 }
 

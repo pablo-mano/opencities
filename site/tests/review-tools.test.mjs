@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { changesOf, privateIn, sharedOf } from "../scripts/findings.mjs";
-import { mergeOf, must, stateOf, watch } from "../scripts/pull-request.mjs";
+import { memoryFor, mergeOf, must, pool, roomFor, stateOf, watch } from "../scripts/pull-request.mjs";
 import { thanked, thanksOf, wordsFor } from "../scripts/thank.mjs";
 import { nameOf, withTune } from "../scripts/tune-list.mjs";
 
@@ -37,6 +37,27 @@ test("a tune is added once, and a replaced one gets a new name", () => {
 test("the real list of tunes can still be read", () => {
   const text = readFileSync(new URL("../src/lib/music.ts", import.meta.url), "utf8");
   assert.equal(nameOf(withTune(text, "xx/nowhere"), "xx/nowhere"), "xx-nowhere");
+});
+test("checks run a few at a time, and their answers keep the order", async () => {
+  const waiting = [], started = [], turn = () => new Promise((r) => setImmediate(r));
+  let running = 0, most = 0;
+  const all = pool([0, 1, 2, 3, 4, 5, 6, 7, 8], (n) => { started.push(n); most = Math.max(most, ++running); return new Promise((done) => waiting.push(() => { running--; done({ n, ok: n !== 5 }); })); }, 4);
+  assert.deepEqual(started, [0, 1, 2, 3]);
+  // The last one that started ends first.
+  while (waiting.length) { waiting.pop()(); await turn(); }
+  const answers = await all;
+  assert.equal(most, 4);
+  assert.deepEqual(answers.map((a) => a.n), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(answers.filter((a) => !a.ok).map((a) => a.n), [5]);
+  assert.deepEqual(await pool([], () => assert.fail(), 4), []);
+  await assert.rejects(pool([1], async () => { throw new Error("broken"); }, 4), /broken/);
+});
+test("a small computer runs fewer checks at once", () => {
+  assert.deepEqual([2, 7.7, 15.6, 24, 128].map((gb) => roomFor(gb * 2 ** 30)), [1, 2, 4, 4, 4]);
+});
+test("a container's own limit counts, not the memory of the computer around it", () => {
+  // Node writes no limit as 0, as nothing, or as a number far above any memory.
+  assert.deepEqual([undefined, 0, 2 ** 64, 8, 4].map((limit) => memoryFor(64, limit)), [64, 64, 64, 8, 4]);
 });
 test("the merge on main is found, also when main moved after the review", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "merge-of-")), git = (...a) => must("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...a], { cwd }), save = async (m) => { await git("commit", "-q", "--allow-empty", "-m", m); return git("rev-parse", "HEAD"); };

@@ -15,7 +15,7 @@ const GENTLE = Math.cos((38 * Math.PI) / 180);
 
 const BARE = [-1, -1, -1];
 
-export function modelGeometry(models: Model[], known: (id: string | 0) => number, numbers = models.map((_, i) => i)) {
+export function modelGeometry(models: Model[], known: (id: string | 0) => number, numbers = models.map((_, i) => i), packed = false) {
   const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 }, 24);
   models.forEach(({ id, foot, corners, faces }, index) => {
     // Plain numbers instead of vectors, because a detailed landmark has thousands of corners and the opening view waits for them.
@@ -69,5 +69,5 @@ export function modelGeometry(models: Model[], known: (id: string | 0) => number
       }
     }
   });
-  return all.done();
+  return all.done(packed);
 }

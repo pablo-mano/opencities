@@ -82,11 +82,7 @@
   "qualifies": "Islamabad has about 1,009,832 people.",
   "osm": "node/316440978",
   "wikidata": "Q1362",
-  "style": "chengdu",
-  "private": [
-    "w1273603293",
-    "w210059240"
-  ],
+  "style": "islamabad",
   "maintainers": [
     "MoNav26"
   ],
@@ -99,32 +95,13 @@
     "guessed": 9703,
     "sections": 66,
     "bridges": 323,
-    "trees": 50691,
-    "mappedTrees": 11
+    "trees": 60011,
+    "mappedTrees": 11,
+    "canopy": 573003
   },
   "relief": 400,
-  "built": "2026-12-27",
+  "built": "2026-12-28",
   "added": "2026-12-27",
-  "sources": [
-    {
-      "name": "OpenStreetMap contributors",
-      "license": "ODbL-1.0",
-      "url": "https://www.openstreetmap.org/copyright",
-      "used": "Buildings, streets, water, parks"
-    },
-    {
-      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
-      "license": "Various open licenses",
-      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
-      "used": "Ground heights"
-    },
-    {
-      "name": "MoNav26",
-      "license": "MIT",
-      "url": "https://en.wikipedia.org/wiki/Pakistan_Monument",
-      "used": "Shape of Pakistan Monument Museum"
-    }
-  ],
   "view": {
     "at": [
       33.7297,
@@ -206,6 +183,36 @@
       "name": "Pakistan Monument Museum",
       "wikidata": "Q86452047",
       "names": {}
+    }
+  ],
+  "private": [
+    "w1273603293",
+    "w210059240"
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2026; ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "used": "Where the ground is green and trees stand, and where there is farmland"
+    },
+    {
+      "name": "MoNav26",
+      "license": "MIT",
+      "url": "https://en.wikipedia.org/wiki/Pakistan_Monument",
+      "used": "Shape of Pakistan Monument Museum"
     }
   ]
 }

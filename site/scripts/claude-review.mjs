@@ -84,10 +84,12 @@ const SCHEMA = {
     verdict: { type: "string", enum: ["pass", "stop", "unsure"] },
   },
 };
-/** What GitHub shows. Only a clear pass counts as one: a doubt, or a file that Claude couldn't read, goes to a person. */
+/** A pending check is either still being read, which this says, or waits for a person. */
+const READING = "Claude is reading it";
+/** What GitHub shows. Only a clear pass counts as one: a doubt, or a file that Claude couldn't read, goes to a person. A doubt shows as waiting, because nothing has failed. */
 export function resultOf(answer, unread) {
   if (answer.verdict === "stop") return { state: "failure", says: "Claude found something to change" };
-  if (answer.verdict !== "pass") return { state: "error", says: "Claude isn't sure, so a person decides" };
+  if (answer.verdict !== "pass") return { state: "pending", says: "Claude isn't sure, so a person decides" };
   if (unread.length) return { state: "error", says: `Claude couldn't read ${unread.length} large files, so a person decides` };
   return { state: "success", says: "Claude found nothing to stop it" };
 }
@@ -99,13 +101,13 @@ export function waiting(pulls, now = Date.now()) {
   const since = (p) => [p.createdAt, p.commits.nodes[0]?.commit.checkSuites.nodes[0]?.createdAt, p.timelineItems.nodes[0]?.createdAt].filter(Boolean).sort().at(-1);
   return pulls.filter((p) => {
     const seen = p.commits.nodes[0]?.commit.status?.contexts.find((c) => c.context === CONTEXT);
-    return !p.isDraft && (!seen || (seen.state === "PENDING" && now - Date.parse(seen.createdAt) > 30 * 60_000));
+    return !p.isDraft && (!seen || (seen.state === "PENDING" && seen.description === READING && now - Date.parse(seen.createdAt) > 30 * 60_000));
   }).sort((a, b) => since(a).localeCompare(since(b))).map((p) => p.number);
 }
 async function allOpen() {
   const [owner, name] = REPO.split("/"), pulls = [];
   for (let after = null; ;) {
-    const query = `query($after:String){repository(owner:"${owner}",name:"${name}"){pullRequests(first:50,after:$after,states:OPEN){pageInfo{hasNextPage endCursor} nodes{number isDraft createdAt timelineItems(last:1,itemTypes:READY_FOR_REVIEW_EVENT){nodes{... on ReadyForReviewEvent{createdAt}}} commits(last:1){nodes{commit{status{contexts{context state createdAt}} checkSuites(first:1){nodes{createdAt}}}}}}}}}`;
+    const query = `query($after:String){repository(owner:"${owner}",name:"${name}"){pullRequests(first:50,after:$after,states:OPEN){pageInfo{hasNextPage endCursor} nodes{number isDraft createdAt timelineItems(last:1,itemTypes:READY_FOR_REVIEW_EVENT){nodes{... on ReadyForReviewEvent{createdAt}}} commits(last:1){nodes{commit{status{contexts{context state description createdAt}} checkSuites(first:1){nodes{createdAt}}}}}}}}}`;
     const { nodes, pageInfo } = JSON.parse(await must("gh", ["api", "graphql", "-f", `query=${query}`, ...(after ? ["-f", `after=${after}`] : [])])).data.repository.pullRequests;
     pulls.push(...nodes);
     if (!pageInfo.hasNextPage) return pulls;
@@ -155,7 +157,7 @@ async function main(number, look) {
   if (!all) unread.push("more files than GitHub lists");
   if (look) return console.log(JSON.stringify({ number: pull.number, kind, model: MODELS[kind].model, files: files.length, characters: rules.length + text.length, unread }));
   const status = (state, description) => api(`statuses/${sha}`, "-X", "POST", "-f", `state=${state}`, "-f", `context=${CONTEXT}`, "-f", `description=${description.slice(0, 140)}`);
-  await status("pending", "Claude is reading it");
+  await status("pending", READING);
   let answer;
   try { answer = await askClaude(kind, rules, text); } catch (e) {
     await status("error", "Claude couldn't review it, so a person decides");

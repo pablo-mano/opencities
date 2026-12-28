@@ -298,7 +298,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (heldVersion !== mapVersion) { mapVersion = heldVersion; mapSolids = Array.from(held.values()).flatMap(residentWalls); }
     return mapSolids;
   };
-  const flat = flatten(place.center), here: Rows[] = [], solidIn = (rows: Rows, all = false) => solidsOf({ ...data, ...listed(rows) }, city.ground, all);
+  const flat = flatten(place.center), here: Rows[] = [];
+  const landmarks = new Set(place.landmarks?.flatMap((l) => [l.id, ...(l.also ?? [])]));
+  const solidIn = (rows: Rows, all = false) => {
+    const ordinary = (id: string | 0) => !id || (!landmarks.has(id) && !edits.buildings[id] && rows.k?.[id] !== 3);
+    return solidsOf({ ...data, ...listed(rows) }, city.ground, all, all ? { flat: rows.b, ordinary } : undefined);
+  };
   const blocks = blocksOf(place.landmarks, flat), known: Solid[] = [...blocks];
   let counted = 0, every: Solid[] | null = null;
   /** What can be tapped so far. Worked out when someone taps. */
@@ -837,6 +842,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     city.finish(renderer);
     flare.draw(camera, city.sun(), dt, still, wake);
     if (shot) { const done = shot; shot = null; keep(done); }
+    if (!askedForSurfaces) {
+      askedForSurfaces = true;
+      void city.surfaces.load(base, wake);
+    }
     // A picture of the city, without names over it.
     if (person?.view() === "orbit") for (const t of tags) t.node.style.visibility = "hidden";
     else placeTags();
@@ -851,7 +860,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     void worn?.end().catch(() => {});
   };
   /** Nothing is drawn until the first view is whole. */
-  let opened = false, resting = false;
+  let opened = false, resting = false, askedForSurfaces = false;
   const wake = () => { if (!opened || resting || !visible || worn || gone() || frame) return; before = performance.now(); frame = requestAnimationFrame(draw); };
   const nudge = () => { limit(); if (still) wake(); };
 

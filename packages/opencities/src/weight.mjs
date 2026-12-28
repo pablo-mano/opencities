@@ -24,8 +24,8 @@ export function weightOf(data, center, look, stream = false) {
   const roads = decksOf(base.decks ?? [], look.road, base.deckColors, { ground, banks: base.banks ?? (base.posts && []), posts: base.posts, paths: base.deckPaths });
   for (const { key, d = [], o = [] } of spots) {
     const { b, p, t, m = [] } = rows.get(key);
-    if (b.length) add(buildingGeometry({ ...base, stadiums: [], buildings: b.map(([, ...row]) => row) }, ground, known, look.glass, b.map(([n]) => n), stream));
-    if (p.length + t.length) add(partGeometry([...p, ...t], known, ground, look.glass));
+    if (b.length) add(buildingGeometry({ ...base, stadiums: [], buildings: b.map(([, ...row]) => row) }, ground, known, look, b.map(([n]) => n), stream));
+    if (p.length + t.length) add(partGeometry([...p, ...t], known, ground, look));
     if (d.length + o.length) add(roads(d, o));
     for (const [n, model] of m) add(modelGeometry([model], known, [n]));
   }

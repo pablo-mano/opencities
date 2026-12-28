@@ -4,7 +4,7 @@ import { modelGeometry } from "./models.ts";
 import { buildingGeometry, flatGeometry, roadGeometry, type SceneData } from "./build.ts";
 import { compact, letGo } from "./corners.ts";
 import { picture, treeShapes } from "./detail.ts";
-import { pairs } from "./facades.ts";
+import { frontOf, pairs } from "./facades.ts";
 import { tileOf } from "./grid.ts";
 import { type Deck, decksOf, type Ground, paintFlat } from "./hills.ts";
 import { buildLight, type Time } from "./light.ts";
@@ -12,7 +12,7 @@ import { skyPictures } from "./sky.ts";
 import { type Part, partGeometry } from "./parts.ts";
 import { treeVariation } from "./scenery-format.mjs";
 import { buildingFragment, buildingVertex, flatFragment, flatVertex, LIGHT, type Look, shadowFragment, skyFragment, skyVertex, terrainFragment, terrainVertex, treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
-import { STYLES } from "./styles.ts";
+import { lookOf } from "./styles.ts";
 import { stream } from "./tiles.ts";
 import type { CameraPose } from "./view.ts";
 import { sandOnIslands } from "./islets.ts";
@@ -105,7 +105,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
     uTone: { value: Array.from({ length: 4 }, () => new THREE.Color()) }, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uSandColor: { value: new THREE.Color(LIGHT.sand) },
     uSunMap: { value: blank }, uWideMap: { value: blank }, uSunView: { value: new THREE.Matrix4() }, uWideView: { value: new THREE.Matrix4() },
   };
-  const defines = { PHOTO: 1, HILLS: 1, TILED: 1 }, colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) }), looks: Record<string, Look> = {}, lookOf = (style: string): Look => looks[style] ?? STYLES[style] ?? STYLES.city;
+  const defines = { PHOTO: 1, HILLS: 1, TILED: 1 }, colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) }), looks: Record<string, Look> = {}, tileLook = (style: string) => lookOf({ style, look: looks[style] });
 
   const pictures = skyPictures(), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(40_000, 32, 16), new THREE.ShaderMaterial({ vertexShader: skyVertex, fragmentShader: skyFragment, uniforms: { ...shared, ...pictures.uniforms }, side: THREE.BackSide, depthWrite: false }));
@@ -126,7 +126,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
   const under = new THREE.ShaderMaterial({ vertexShader: treeShadowVertex, fragmentShader: shadowFragment, uniforms: { ...shared, uGrown: grown }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
 
   const mount = (key: string, { tile, photo }: { tile: Tile; photo: THREE.Texture }) => {
-    const node = nodes.get(key)!, full = node.zoom === FULL, span = spanOf(node.zoom, node.x, node.y), [x0, z0, wide, deep] = span, look = lookOf(tile.look);
+    const node = nodes.get(key)!, full = node.zoom === FULL, span = spanOf(node.zoom, node.x, node.y), [x0, z0, wide, deep] = span, look = tileLook(tile.look);
     let sum = 0;
     const up = Float32Array.from(tile.h, (s) => (sum += s) / 10), ground = groundIn(up, x0, z0, wide, deep);
     const east = (u: number) => 2 * (x0 + (u / UNITS) * wide), north = (v: number) => 2 * ((v / UNITS) * deep - z0 - deep);
@@ -144,7 +144,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
     const floor = (cells: number[], into: THREE.Object3D) => { const m = new THREE.Mesh(groundGeometry(up, span, cells, full ? 6 : 25), land); m.renderOrder = 5; into.add(m); };
     const skins = new Map<string, THREE.ShaderMaterial>();
     const skin = (style: string, painted: boolean) => {
-      const name = `${style} ${painted}`, l = lookOf(style), m = skins.get(name) ?? new THREE.ShaderMaterial({ defines: { ...defines, ...(painted && { PAINT: 1 }) }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...own, uTown: { value: l.photo ?? 1 }, uShow: tile3.shown, uWalls: colors(l.walls), uRoofs: colors(l.roofs) }, side: THREE.DoubleSide });
+      const name = `${style} ${painted}`, l = tileLook(style), m = skins.get(name) ?? new THREE.ShaderMaterial({ defines: { ...defines, ...(painted && { PAINT: 1 }) }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...own, uTown: { value: l.photo ?? 1 }, uShow: tile3.shown, uFront: frontOf(l), uWalls: colors(l.walls), uRoofs: colors(l.roofs) }, side: THREE.DoubleSide });
       if (!skins.has(name)) { skins.set(name, m); materials.push(m); }
       return m;
     };
@@ -161,10 +161,10 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
     if (full) {
       floor([0, 0, CELLS, CELLS], group);
       for (const t of tile.towns ?? []) {
-        const known = (id: string | 0) => t.k[id] ?? 0, l = lookOf(t.style);
-        for (let i = 0; i < t.b.length || (!i && t.s.length); i += 250) { const some = t.b.slice(i, i + 250); job(() => stand(buildingGeometry({ buildings: some.map((r) => row(r, 3).slice(1) as SceneData["buildings"][number]), stadiums: (i ? [] : t.s.map((r) => row(r, 1))) as SceneData["stadiums"] }, ground, known, l.glass, some.map((r) => r[0]), true), t.style, false, group)); }
+        const known = (id: string | 0) => t.k[id] ?? 0, l = tileLook(t.style);
+        for (let i = 0; i < t.b.length || (!i && t.s.length); i += 250) { const some = t.b.slice(i, i + 250); job(() => stand(buildingGeometry({ buildings: some.map((r) => row(r, 3).slice(1) as SceneData["buildings"][number]), stadiums: (i ? [] : t.s.map((r) => row(r, 1))) as SceneData["stadiums"] }, ground, known, l, some.map((r) => r[0]), true), t.style, false, group)); }
         const sections = [...t.p, ...t.t];
-        if (sections.length) job(() => stand(partGeometry(sections.map((r) => row(r, 10)), known, ground, l.glass), t.style, true, group));
+        if (sections.length) job(() => stand(partGeometry(sections.map((r) => row(r, 10)), known, ground, l), t.style, true, group));
         for (const [id, ...outline] of t.sites ?? []) job(() => {
           const ring = Array.from({ length: outline.length / 2 }, (_, i) => [east(outline[2 * i]), north(outline[2 * i + 1])]);
           stand(modelGeometry([siteModel(id, ring, ground)], known), t.style, true, group);
@@ -200,7 +200,7 @@ export function mountWorld(el: HTMLElement, { base = "/world", camera: start, on
       for (let cell = 0; cell < ACROSS * ACROSS; cell++) {
         const part = new THREE.Group(), i = (cell % ACROSS) * step, j = Math.floor(cell / ACROSS) * step, blocks = tile.blocks?.[cell];
         floor([i, j, i + step, j + step], part);
-        if (blocks) job(() => { for (const [style, rows] of Object.entries(blocks)) stand(buildingGeometry({ buildings: rows.map((r) => row(r, 3).slice(1) as SceneData["buildings"][number]), stadiums: [] }, ground, () => 0, lookOf(style).glass, rows.map((r) => r[0])), style, false, part); });
+        if (blocks) job(() => { for (const [style, rows] of Object.entries(blocks)) stand(buildingGeometry({ buildings: rows.map((r) => row(r, 3).slice(1) as SceneData["buildings"][number]), stadiums: [] }, ground, () => 0, tileLook(style), rows.map((r) => r[0])), style, false, part); });
         group.add(part);
         tile3.cells.set(cell, part);
       }

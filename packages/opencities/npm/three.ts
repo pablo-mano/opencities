@@ -83,12 +83,14 @@ export const loadCity: LoadCity = async (id, { windows = true, trees = true, ...
   const mine = here.map((i) => scene.buildings[i]), own = here.map((i) => numbers[i]), { flat, tiled, numbers: kept } = look.tiles ? pitched(mine, look.tiles, own) : { flat: mine, tiled: [] as Part[], numbers: own };
   const groups = new Map<number, Part[]>();
   for (const p of scene.parts ?? []) { const g = groups.get(p[8]); if (g) g.push(p); else groups.set(p[8], [p]); }
-  const parts = [...groups.values()].filter((g) => inside(g.flatMap((p) => p.slice(10) as number[]), box)).flat(), known = () => 0;
+  const parts = [...groups.values()].filter((g) => inside(g.flatMap((p) => p.slice(10) as number[]), box)).flat();
+  /** What contributors shaped keeps its own windows, as on the site. */
+  const known = (id: string | 0) => (id && all.edits.buildings[id] ? 3 : 0);
   const models = (scene.models ?? []).flatMap((m, i) => (inside(cornersIn(m.corners).map((v) => v * 2), box, 3) ? [i] : []));
   const tapers = (scene.tapers ?? []).filter((t: Taper) => inside(t.levels[0].slice(1), box)), beams = (scene.beams ?? []).filter((b: Beam3) => inside([b[2], b[3], b[5], b[6]], box));
   add("buildings", merge([
-    buildingGeometry({ buildings: flat, stadiums: scene.stadiums.filter(([, ...r]) => inside(r, box)), joinedFrom: scene.joinedFrom }, ground, known, look.glass, kept, true),
-    partGeometry([...parts, ...tiled], known, ground, look.glass),
+    buildingGeometry({ buildings: flat, stadiums: scene.stadiums.filter(([, ...r]) => inside(r, box)), joinedFrom: scene.joinedFrom }, ground, known, look, kept, true),
+    partGeometry([...parts, ...tiled], known, ground, look),
     modelGeometry(models.map((i) => scene.models![i]), known, models),
     landmarkGeometry(tapers, beams, ground),
   ].map((g) => colored(g, look))), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide, map: windows ? windowsOn() : null }), true);
